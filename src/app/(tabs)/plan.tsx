@@ -1,6 +1,7 @@
 import { StyleSheet, View } from 'react-native';
 
 import { AppText } from '@/components/app-text';
+import { MovementFigure } from '@/components/movement/movement-figure';
 import { TabScreen } from '@/components/tab-screen';
 import { Radius, Spacing, type Palette } from '@/constants/theme';
 import { useProgramPlan } from '@/hooks/queries/use-program';
@@ -9,6 +10,7 @@ import { WEEKDAY_SHORT } from '@/lib/dates';
 import type { Weekday } from '@/types/models';
 
 const WEEKDAYS: Weekday[] = [1, 2, 3, 4, 5, 6, 7];
+const FIGURE = 56;
 
 export default function PlanScreen() {
   const styles = useThemedStyles(makeStyles);
@@ -52,7 +54,14 @@ export default function PlanScreen() {
           <AppText variant="heading">{day.focus}</AppText>
           {exercises.map((exercise) => (
             <View key={exercise.id} style={styles.exercise}>
-              <AppText variant="body">{exercise.name}</AppText>
+              <View style={styles.exerciseHeader}>
+                <View style={styles.figure}>
+                  <MovementFigure name={exercise.name} size={FIGURE} />
+                </View>
+                <AppText variant="body" style={styles.exerciseName}>
+                  {exercise.name}
+                </AppText>
+              </View>
               <AppText variant="small" tone="secondary">
                 {exercise.targetSets} × {exercise.repText} · rest {exercise.restSeconds}s ·{' '}
                 {exercise.equipment}
@@ -106,6 +115,9 @@ const makeStyles = ({ colors }: Palette) =>
       borderTopWidth: StyleSheet.hairlineWidth,
       borderTopColor: colors.border,
     },
+    exerciseHeader: { flexDirection: 'row', alignItems: 'center', gap: Spacing.two },
+    figure: { borderRadius: Radius.small, overflow: 'hidden', backgroundColor: colors.surfaceRaised },
+    exerciseName: { flex: 1 },
     technique: { fontStyle: 'italic' },
     howTo: { gap: Spacing.half },
   });

@@ -12,7 +12,7 @@ specs=(
   "assets/images/android-icon-foreground.png|512|none|0.62|$mark_colour"
   "assets/images/android-icon-background.png|512|$brand_bg|0|$mark_colour"
   "assets/images/android-icon-monochrome.png|512|none|0.62|#FFFFFF"
-  "assets/images/splash-icon.png|228|none|1.0|$mark_colour"
+  "assets/images/splash-icon.png|512|none|1.0|$mark_colour"
   "assets/images/favicon.png|48|$brand_bg|1.0|$mark_colour"
 )
 

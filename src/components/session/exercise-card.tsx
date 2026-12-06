@@ -4,8 +4,10 @@ import { Pressable, StyleSheet, TextInput, Vibration, View } from 'react-native'
 import { AppText } from '@/components/app-text';
 import { Icon } from '@/components/icon';
 import { Stepper } from '@/components/session/stepper';
-import { Colors, Radius, Spacing, TouchTarget } from '@/constants/theme';
+import { Radius, Spacing, TouchTarget, type Palette } from '@/constants/theme';
 import { useLogSet, useUpdateExerciseLog } from '@/hooks/queries/use-session';
+import { useThemedStyles } from '@/hooks/use-themed-styles';
+import { usePalette } from '@/providers/palette-provider';
 import type { RepUnit, SessionExercise, SessionRef } from '@/types/models';
 
 const REP_UNIT: Record<RepUnit, { step: number; label: string }> = {
@@ -30,6 +32,8 @@ export function ExerciseCard({
   session: SessionRef;
   onSetDone: (restSeconds: number) => void;
 }) {
+  const styles = useThemedStyles(makeStyles);
+  const { colors } = usePalette();
   const { plan, log, sets, previous, topOfRangeLastTime } = exercise;
   const logSet = useLogSet();
   const updateLog = useUpdateExerciseLog();
@@ -93,7 +97,7 @@ export function ExerciseCard({
           <Icon
             android="check_circle"
             ios="checkmark.circle.fill"
-            color={completed ? Colors.onAccent : Colors.textMuted}
+            color={completed ? colors.onAccent : colors.textMuted}
           />
         </Pressable>
       </View>
@@ -114,7 +118,7 @@ export function ExerciseCard({
           android={showTip ? 'expand_less' : 'expand_more'}
           ios={showTip ? 'chevron.up' : 'chevron.down'}
           size={18}
-          color={Colors.textSecondary}
+          color={colors.textSecondary}
         />
       </Pressable>
       {showTip && (
@@ -158,7 +162,7 @@ export function ExerciseCard({
               accessibilityLabel={`Log set ${setIndex + 1}`}
               onPress={() => toggleSet(setIndex)}
               style={({ pressed }) => [styles.check, done && styles.checkDone, pressed && styles.pressed]}>
-              <Icon android="check" ios="checkmark" size={30} color={done ? Colors.onAccent : Colors.text} />
+              <Icon android="check" ios="checkmark" size={30} color={done ? colors.onAccent : colors.text} />
             </Pressable>
           </View>
         );
@@ -192,7 +196,7 @@ export function ExerciseCard({
         <TextInput
           defaultValue={log.notes ?? ''}
           placeholder="Notes"
-          placeholderTextColor={Colors.textMuted}
+          placeholderTextColor={colors.textMuted}
           multiline
           style={styles.notes}
           onEndEditing={(event) => {
@@ -211,65 +215,66 @@ export function ExerciseCard({
   );
 }
 
-const styles = StyleSheet.create({
-  card: {
-    padding: Spacing.three,
-    borderRadius: Radius.large,
-    backgroundColor: Colors.surface,
-    gap: Spacing.two,
-  },
-  cardCompleted: { borderWidth: 2, borderColor: Colors.accent },
-  titleRow: { flexDirection: 'row', gap: Spacing.two },
-  titleText: { flex: 1, gap: Spacing.half },
-  completeToggle: {
-    width: TouchTarget.min,
-    height: TouchTarget.min,
-    borderRadius: TouchTarget.min / 2,
-    alignItems: 'center',
-    justifyContent: 'center',
-    backgroundColor: Colors.surfaceRaised,
-  },
-  completeToggleOn: { backgroundColor: Colors.accent },
-  hint: {
-    alignSelf: 'flex-start',
-    paddingHorizontal: Spacing.two,
-    paddingVertical: Spacing.one,
-    borderRadius: Radius.small,
-    borderWidth: 1,
-    borderColor: Colors.gold,
-  },
-  tipToggle: { flexDirection: 'row', alignItems: 'center', gap: Spacing.one, minHeight: 32 },
-  tip: { paddingLeft: Spacing.two, borderLeftWidth: 2, borderLeftColor: Colors.border },
-  weightRow: { flexDirection: 'row', alignItems: 'center', justifyContent: 'space-between' },
-  setRow: { flexDirection: 'row', alignItems: 'center', justifyContent: 'space-between' },
-  setLabel: { width: 24 },
-  check: {
-    width: 64,
-    height: 64,
-    borderRadius: Radius.medium,
-    alignItems: 'center',
-    justifyContent: 'center',
-    backgroundColor: Colors.surfaceRaised,
-  },
-  checkDone: { backgroundColor: Colors.accent },
-  pressed: { opacity: 0.7 },
-  rirRow: { flexDirection: 'row', alignItems: 'center', gap: Spacing.two, flexWrap: 'wrap' },
-  chip: {
-    minWidth: TouchTarget.min,
-    height: TouchTarget.min,
-    paddingHorizontal: Spacing.two,
-    borderRadius: TouchTarget.min / 2,
-    alignItems: 'center',
-    justifyContent: 'center',
-    backgroundColor: Colors.surfaceRaised,
-  },
-  chipSelected: { backgroundColor: Colors.accent },
-  notes: {
-    minHeight: TouchTarget.min,
-    padding: Spacing.two,
-    borderRadius: Radius.small,
-    backgroundColor: Colors.surfaceRaised,
-    color: Colors.text,
-    fontSize: 16,
-  },
-});
+const makeStyles = ({ colors }: Palette) =>
+  StyleSheet.create({
+    card: {
+      padding: Spacing.three,
+      borderRadius: Radius.large,
+      backgroundColor: colors.surface,
+      gap: Spacing.two,
+    },
+    cardCompleted: { borderWidth: 2, borderColor: colors.accent },
+    titleRow: { flexDirection: 'row', gap: Spacing.two },
+    titleText: { flex: 1, gap: Spacing.half },
+    completeToggle: {
+      width: TouchTarget.min,
+      height: TouchTarget.min,
+      borderRadius: TouchTarget.min / 2,
+      alignItems: 'center',
+      justifyContent: 'center',
+      backgroundColor: colors.surfaceRaised,
+    },
+    completeToggleOn: { backgroundColor: colors.accent },
+    hint: {
+      alignSelf: 'flex-start',
+      paddingHorizontal: Spacing.two,
+      paddingVertical: Spacing.one,
+      borderRadius: Radius.small,
+      borderWidth: 1,
+      borderColor: colors.gold,
+    },
+    tipToggle: { flexDirection: 'row', alignItems: 'center', gap: Spacing.one, minHeight: 32 },
+    tip: { paddingLeft: Spacing.two, borderLeftWidth: 2, borderLeftColor: colors.border },
+    weightRow: { flexDirection: 'row', alignItems: 'center', justifyContent: 'space-between' },
+    setRow: { flexDirection: 'row', alignItems: 'center', justifyContent: 'space-between' },
+    setLabel: { width: 24 },
+    check: {
+      width: 64,
+      height: 64,
+      borderRadius: Radius.medium,
+      alignItems: 'center',
+      justifyContent: 'center',
+      backgroundColor: colors.surfaceRaised,
+    },
+    checkDone: { backgroundColor: colors.accent },
+    pressed: { opacity: 0.7 },
+    rirRow: { flexDirection: 'row', alignItems: 'center', gap: Spacing.two, flexWrap: 'wrap' },
+    chip: {
+      minWidth: TouchTarget.min,
+      height: TouchTarget.min,
+      paddingHorizontal: Spacing.two,
+      borderRadius: TouchTarget.min / 2,
+      alignItems: 'center',
+      justifyContent: 'center',
+      backgroundColor: colors.surfaceRaised,
+    },
+    chipSelected: { backgroundColor: colors.accent },
+    notes: {
+      minHeight: TouchTarget.min,
+      padding: Spacing.two,
+      borderRadius: Radius.small,
+      backgroundColor: colors.surfaceRaised,
+      color: colors.text,
+      fontSize: 16,
+    },
+  });

@@ -2,7 +2,8 @@ import type { AndroidSymbol, SFSymbol } from 'expo-symbols';
 import { Pressable, StyleSheet } from 'react-native';
 
 import { Icon } from '@/components/icon';
-import { Colors, TouchTarget } from '@/constants/theme';
+import { TouchTarget, type Palette } from '@/constants/theme';
+import { useThemedStyles } from '@/hooks/use-themed-styles';
 
 export function IconButton({
   android,
@@ -19,6 +20,7 @@ export function IconButton({
   disabled?: boolean;
   size?: number;
 }) {
+  const styles = useThemedStyles(makeStyles);
   return (
     <Pressable
       accessibilityRole="button"
@@ -37,12 +39,13 @@ export function IconButton({
   );
 }
 
-const styles = StyleSheet.create({
-  button: {
-    alignItems: 'center',
-    justifyContent: 'center',
-    backgroundColor: Colors.surfaceRaised,
-  },
-  pressed: { opacity: 0.6 },
-  disabled: { opacity: 0.3 },
-});
+const makeStyles = ({ colors }: Palette) =>
+  StyleSheet.create({
+    button: {
+      alignItems: 'center',
+      justifyContent: 'center',
+      backgroundColor: colors.surfaceRaised,
+    },
+    pressed: { opacity: 0.6 },
+    disabled: { opacity: 0.3 },
+  });

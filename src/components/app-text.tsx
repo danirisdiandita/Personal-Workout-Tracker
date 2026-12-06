@@ -1,15 +1,16 @@
 import { StyleSheet, Text, type TextProps } from 'react-native';
 
-import { Colors, tabularNumbers } from '@/constants/theme';
+import { tabularNumbers, type PaletteColors } from '@/constants/theme';
+import { usePalette } from '@/providers/palette-provider';
 
 const tones = {
-  primary: Colors.text,
-  secondary: Colors.textSecondary,
-  muted: Colors.textMuted,
-  accent: Colors.accent,
-  gold: Colors.gold,
-  onAccent: Colors.onAccent,
-} as const;
+  primary: 'text',
+  secondary: 'textSecondary',
+  muted: 'textMuted',
+  accent: 'accent',
+  gold: 'gold',
+  onAccent: 'onAccent',
+} as const satisfies Record<string, keyof PaletteColors>;
 
 export type AppTextProps = TextProps & {
   variant?: keyof typeof styles;
@@ -17,7 +18,8 @@ export type AppTextProps = TextProps & {
 };
 
 export function AppText({ variant = 'body', tone = 'primary', style, ...rest }: AppTextProps) {
-  return <Text style={[{ color: tones[tone] }, styles[variant], style]} {...rest} />;
+  const { colors } = usePalette();
+  return <Text style={[{ color: colors[tones[tone]] }, styles[variant], style]} {...rest} />;
 }
 
 const styles = StyleSheet.create({

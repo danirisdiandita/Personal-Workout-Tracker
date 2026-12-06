@@ -17,6 +17,9 @@ export const queryKeys = {
     all: ['progress'] as const,
     summary: (today: IsoDate) => ['progress', 'summary', today] as const,
   },
+  settings: {
+    palette: ['settings', 'palette'] as const,
+  },
 };
 
 /** Everything a log write can change: the session, previous values in other sessions, and every rollup. */

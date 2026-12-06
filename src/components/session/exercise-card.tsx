@@ -172,7 +172,7 @@ export function ExerciseCard({
 
       <View style={styles.rirRow}>
         <AppText variant="caption" tone="muted">
-          RIR
+          How many more?
         </AppText>
         {RIR_OPTIONS.map((option) => {
           const selected = log.rir === option.value;
@@ -181,7 +181,7 @@ export function ExerciseCard({
               key={option.value}
               accessibilityRole="radio"
               accessibilityState={{ selected }}
-              accessibilityLabel={`${option.label} reps in reserve`}
+              accessibilityLabel={`Could do ${option.label} more reps`}
               onPress={() =>
                 updateLog.mutate({ ...target, changes: { rir: selected ? null : option.value } })
               }

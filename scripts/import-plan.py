@@ -81,6 +81,12 @@ def read_plan(ws):
     return days, exercises
 
 
+# The sheet's tracking tip describes spreadsheet cells; the app logs the same fields with taps.
+APP_HOW_TO_BODIES = {
+    "7. Tracking": "Log weight per dumbbell, reps for each set, and RIR. An exercise is marked done once all its sets are checked.",
+}
+
+
 def read_guide(plan_ws, guide_ws):
     schedule = {text(r[0]): text(r[1]) for r in guide_ws.iter_rows(min_row=4, max_row=10, max_col=2, values_only=True)}
     rest_labels = sorted({v for v in schedule.values() if v.lower().startswith("rest")})
@@ -89,7 +95,7 @@ def read_guide(plan_ws, guide_ws):
     how_to = []
     for title, body in guide_ws.iter_rows(min_row=14, max_row=21, max_col=2, values_only=True):
         if text(title):
-            how_to.append({"title": text(title), "body": text(body)})
+            how_to.append({"title": text(title), "body": APP_HOW_TO_BODIES.get(text(title), text(body))})
     return {
         "title": text(plan_ws["A1"].value),
         "subtitle": text(plan_ws["A2"].value),

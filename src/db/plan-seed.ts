@@ -456,7 +456,7 @@ export const GUIDE: SeedGuide = {
     },
     {
       "title": "7. Tracking",
-      "body": "Enter weight per dumbbell, actual reps, RIR, and change Completed? to Yes after each exercise."
+      "body": "Log weight per dumbbell, reps for each set, and RIR. An exercise is marked done once all its sets are checked."
     },
     {
       "title": "8. Safety",

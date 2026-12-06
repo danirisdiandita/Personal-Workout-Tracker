@@ -27,10 +27,9 @@ export interface GridInput {
 
 export function levelFor(completed: number, planned: number): Level {
   if (completed <= 0 || planned <= 0) return 0;
-  const ratio = completed / planned;
-  if (ratio >= 1) return 4;
-  if (ratio >= 0.67) return 3;
-  if (ratio >= 0.34) return 2;
+  if (completed >= planned) return 4;
+  if (completed * 3 >= planned * 2) return 3;
+  if (completed * 3 >= planned) return 2;
   return 1;
 }
 

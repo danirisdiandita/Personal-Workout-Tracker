@@ -1,9 +1,10 @@
 import { ScrollView, StyleSheet, View } from 'react-native';
 
 import { AppText } from '@/components/app-text';
-import { Colors, LevelColors, Spacing } from '@/constants/theme';
+import { Spacing } from '@/constants/theme';
 import type { GridCell, GridColumn, Level } from '@/lib/contribution-grid';
 import { MONTH_SHORT } from '@/lib/dates';
+import { usePalette } from '@/providers/palette-provider';
 
 const CELL = 22;
 const GAP = 5;
@@ -11,21 +12,23 @@ const ROW_LABELS = ['M', '', 'W', '', 'F', '', ''];
 const LEGEND: Level[] = [0, 1, 2, 3, 4];
 
 function Cell({ cell }: { cell: GridCell }) {
+  const { colors, levels } = usePalette();
   const dim = cell.isRest && cell.level === 0;
   return (
     <View
       accessibilityLabel={`${cell.date}, level ${cell.level} of 4`}
       style={[
         styles.cell,
-        { backgroundColor: LevelColors[cell.level] },
+        { backgroundColor: levels[cell.level] },
         dim && styles.dim,
-        cell.isToday && styles.today,
+        cell.isToday && [styles.today, { borderColor: colors.text }],
       ]}
     />
   );
 }
 
 export function ContributionGraph({ columns }: { columns: GridColumn[] }) {
+  const { levels } = usePalette();
   return (
     <View style={styles.wrapper}>
       <View style={styles.graph}>
@@ -66,7 +69,7 @@ export function ContributionGraph({ columns }: { columns: GridColumn[] }) {
           Less
         </AppText>
         {LEGEND.map((level) => (
-          <View key={level} style={[styles.legendCell, { backgroundColor: LevelColors[level] }]} />
+          <View key={level} style={[styles.legendCell, { backgroundColor: levels[level] }]} />
         ))}
         <AppText variant="small" tone="muted">
           More
@@ -88,7 +91,7 @@ const styles = StyleSheet.create({
   column: { gap: GAP },
   cell: { width: CELL, height: CELL, borderRadius: 6 },
   dim: { opacity: 0.4 },
-  today: { borderWidth: 2, borderColor: Colors.text },
+  today: { borderWidth: 2 },
   legend: { flexDirection: 'row', alignItems: 'center', justifyContent: 'flex-end', gap: Spacing.one },
   legendCell: { width: 14, height: 14, borderRadius: 4 },
 });

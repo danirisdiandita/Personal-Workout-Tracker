@@ -1,14 +1,15 @@
 import { NativeTabs } from 'expo-router/native-tabs';
 
-import { Colors } from '@/constants/theme';
+import { usePalette } from '@/providers/palette-provider';
 
 export default function TabsLayout() {
+  const { colors } = usePalette();
   return (
     <NativeTabs
-      backgroundColor={Colors.surface}
-      indicatorColor={Colors.surfaceRaised}
-      iconColor={{ default: Colors.textMuted, selected: Colors.accent }}
-      labelStyle={{ default: { color: Colors.textMuted }, selected: { color: Colors.text } }}>
+      backgroundColor={colors.surface}
+      indicatorColor={colors.surfaceRaised}
+      iconColor={{ default: colors.textMuted, selected: colors.accent }}
+      labelStyle={{ default: { color: colors.textMuted }, selected: { color: colors.text } }}>
       <NativeTabs.Trigger name="index">
         <NativeTabs.Trigger.Label>Today</NativeTabs.Trigger.Label>
         <NativeTabs.Trigger.Icon sf="calendar" md="today" />

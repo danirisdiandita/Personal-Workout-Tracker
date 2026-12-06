@@ -2,14 +2,16 @@ import { StyleSheet, View } from 'react-native';
 
 import { AppText } from '@/components/app-text';
 import { TabScreen } from '@/components/tab-screen';
-import { Colors, Radius, Spacing } from '@/constants/theme';
+import { Radius, Spacing, type Palette } from '@/constants/theme';
 import { useProgramPlan } from '@/hooks/queries/use-program';
+import { useThemedStyles } from '@/hooks/use-themed-styles';
 import { WEEKDAY_SHORT } from '@/lib/dates';
 import type { Weekday } from '@/types/models';
 
 const WEEKDAYS: Weekday[] = [1, 2, 3, 4, 5, 6, 7];
 
 export default function PlanScreen() {
+  const styles = useThemedStyles(makeStyles);
   const { data: plan } = useProgramPlan();
   if (!plan) return <TabScreen />;
   const { guide, days } = plan;
@@ -87,22 +89,23 @@ export default function PlanScreen() {
   );
 }
 
-const styles = StyleSheet.create({
-  intro: { gap: Spacing.two },
-  panel: {
-    padding: Spacing.three,
-    borderRadius: Radius.large,
-    backgroundColor: Colors.surface,
-    gap: Spacing.two,
-  },
-  scheduleRow: { flexDirection: 'row', alignItems: 'center', minHeight: 32 },
-  weekday: { width: 56 },
-  exercise: {
-    gap: Spacing.half,
-    paddingTop: Spacing.two,
-    borderTopWidth: StyleSheet.hairlineWidth,
-    borderTopColor: Colors.border,
-  },
-  technique: { fontStyle: 'italic' },
-  howTo: { gap: Spacing.half },
-});
+const makeStyles = ({ colors }: Palette) =>
+  StyleSheet.create({
+    intro: { gap: Spacing.two },
+    panel: {
+      padding: Spacing.three,
+      borderRadius: Radius.large,
+      backgroundColor: colors.surface,
+      gap: Spacing.two,
+    },
+    scheduleRow: { flexDirection: 'row', alignItems: 'center', minHeight: 32 },
+    weekday: { width: 56 },
+    exercise: {
+      gap: Spacing.half,
+      paddingTop: Spacing.two,
+      borderTopWidth: StyleSheet.hairlineWidth,
+      borderTopColor: colors.border,
+    },
+    technique: { fontStyle: 'italic' },
+    howTo: { gap: Spacing.half },
+  });

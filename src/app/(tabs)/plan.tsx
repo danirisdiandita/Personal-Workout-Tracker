@@ -1,0 +1,108 @@
+import { StyleSheet, View } from 'react-native';
+
+import { AppText } from '@/components/app-text';
+import { TabScreen } from '@/components/tab-screen';
+import { Colors, Radius, Spacing } from '@/constants/theme';
+import { useProgramPlan } from '@/hooks/queries/use-program';
+import { WEEKDAY_SHORT } from '@/lib/dates';
+import type { Weekday } from '@/types/models';
+
+const WEEKDAYS: Weekday[] = [1, 2, 3, 4, 5, 6, 7];
+
+export default function PlanScreen() {
+  const { data: plan } = useProgramPlan();
+  if (!plan) return <TabScreen />;
+  const { guide, days } = plan;
+
+  return (
+    <TabScreen>
+      <View style={styles.intro}>
+        <AppText variant="title">{guide.title}</AppText>
+        <AppText variant="small" tone="secondary">
+          {guide.subtitle}
+        </AppText>
+      </View>
+
+      <View style={styles.panel}>
+        <AppText variant="caption" tone="muted">
+          Weekly schedule · {plan.weeks} weeks
+        </AppText>
+        {WEEKDAYS.map((weekday) => {
+          const day = days.find((d) => d.day.weekday === weekday)?.day;
+          return (
+            <View key={weekday} style={styles.scheduleRow}>
+              <AppText variant="body" tone={day ? 'primary' : 'muted'} style={styles.weekday}>
+                {WEEKDAY_SHORT[weekday]}
+              </AppText>
+              <AppText variant="body" tone={day ? 'accent' : 'muted'}>
+                {day ? `${day.focus} · ${day.label}` : guide.restLabel}
+              </AppText>
+            </View>
+          );
+        })}
+      </View>
+
+      {days.map(({ day, exercises }) => (
+        <View key={day.id} style={styles.panel}>
+          <AppText variant="caption" tone="accent">
+            {WEEKDAY_SHORT[day.weekday]} · {day.label}
+          </AppText>
+          <AppText variant="heading">{day.focus}</AppText>
+          {exercises.map((exercise) => (
+            <View key={exercise.id} style={styles.exercise}>
+              <AppText variant="body">{exercise.name}</AppText>
+              <AppText variant="small" tone="secondary">
+                {exercise.targetSets} × {exercise.repText} · rest {exercise.restSeconds}s ·{' '}
+                {exercise.equipment}
+              </AppText>
+              <AppText variant="small" tone="muted">
+                {exercise.muscles}
+              </AppText>
+              <AppText variant="small" tone="secondary" style={styles.technique}>
+                {exercise.technique}
+              </AppText>
+            </View>
+          ))}
+        </View>
+      ))}
+
+      <View style={styles.panel}>
+        <AppText variant="caption" tone="muted">
+          How to use
+        </AppText>
+        {guide.howTo.map((item) => (
+          <View key={item.title} style={styles.howTo}>
+            <AppText variant="body">{item.title}</AppText>
+            <AppText variant="small" tone="secondary">
+              {item.body}
+            </AppText>
+          </View>
+        ))}
+      </View>
+
+      <AppText variant="small" tone="muted">
+        {guide.footerNote}
+      </AppText>
+    </TabScreen>
+  );
+}
+
+const styles = StyleSheet.create({
+  intro: { gap: Spacing.two },
+  panel: {
+    padding: Spacing.three,
+    borderRadius: Radius.large,
+    backgroundColor: Colors.surface,
+    gap: Spacing.two,
+  },
+  scheduleRow: { flexDirection: 'row', alignItems: 'center', minHeight: 32 },
+  weekday: { width: 56 },
+  exercise: {
+    gap: Spacing.half,
+    paddingTop: Spacing.two,
+    borderTopWidth: StyleSheet.hairlineWidth,
+    borderTopColor: Colors.border,
+  },
+  technique: { fontStyle: 'italic' },
+  howTo: { gap: Spacing.half },
+});

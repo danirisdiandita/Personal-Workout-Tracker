@@ -3,7 +3,8 @@ import { Pressable, StyleSheet, Vibration, View } from 'react-native';
 import { useSafeAreaInsets } from 'react-native-safe-area-context';
 
 import { AppText } from '@/components/app-text';
-import { Colors, Radius, Spacing, TouchTarget } from '@/constants/theme';
+import { Radius, Spacing, TouchTarget, type Palette } from '@/constants/theme';
+import { useThemedStyles } from '@/hooks/use-themed-styles';
 
 export interface RestTimerState {
   endAt: number;
@@ -23,6 +24,7 @@ export function RestTimer({
   timer: RestTimerState;
   onChange: (next: RestTimerState | null) => void;
 }) {
+  const styles = useThemedStyles(makeStyles);
   const insets = useSafeAreaInsets();
   const [now, setNow] = useState(Date.now);
 
@@ -68,6 +70,7 @@ export function RestTimer({
 }
 
 function TimerButton({ label, onPress }: { label: string; onPress: () => void }) {
+  const styles = useThemedStyles(makeStyles);
   return (
     <Pressable
       accessibilityRole="button"
@@ -78,31 +81,32 @@ function TimerButton({ label, onPress }: { label: string; onPress: () => void })
   );
 }
 
-const styles = StyleSheet.create({
-  bar: {
-    position: 'absolute',
-    left: 0,
-    right: 0,
-    bottom: 0,
-    backgroundColor: Colors.surface,
-    borderTopLeftRadius: Radius.large,
-    borderTopRightRadius: Radius.large,
-    paddingHorizontal: Spacing.three,
-    paddingTop: Spacing.two,
-    gap: Spacing.two,
-  },
-  track: { height: 4, borderRadius: 2, flexDirection: 'row', overflow: 'hidden', backgroundColor: Colors.surfaceRaised },
-  fill: { backgroundColor: Colors.accent },
-  row: { flexDirection: 'row', alignItems: 'center', justifyContent: 'space-between', gap: Spacing.two },
-  clock: { flex: 1, alignItems: 'center' },
-  button: {
-    minWidth: 64,
-    height: TouchTarget.large,
-    paddingHorizontal: Spacing.two,
-    borderRadius: Radius.medium,
-    alignItems: 'center',
-    justifyContent: 'center',
-    backgroundColor: Colors.surfaceRaised,
-  },
-  pressed: { opacity: 0.6 },
-});
+const makeStyles = ({ colors }: Palette) =>
+  StyleSheet.create({
+    bar: {
+      position: 'absolute',
+      left: 0,
+      right: 0,
+      bottom: 0,
+      backgroundColor: colors.surface,
+      borderTopLeftRadius: Radius.large,
+      borderTopRightRadius: Radius.large,
+      paddingHorizontal: Spacing.three,
+      paddingTop: Spacing.two,
+      gap: Spacing.two,
+    },
+    track: { height: 4, borderRadius: 2, flexDirection: 'row', overflow: 'hidden', backgroundColor: colors.surfaceRaised },
+    fill: { backgroundColor: colors.accent },
+    row: { flexDirection: 'row', alignItems: 'center', justifyContent: 'space-between', gap: Spacing.two },
+    clock: { flex: 1, alignItems: 'center' },
+    button: {
+      minWidth: 64,
+      height: TouchTarget.large,
+      paddingHorizontal: Spacing.two,
+      borderRadius: Radius.medium,
+      alignItems: 'center',
+      justifyContent: 'center',
+      backgroundColor: colors.surfaceRaised,
+    },
+    pressed: { opacity: 0.6 },
+  });

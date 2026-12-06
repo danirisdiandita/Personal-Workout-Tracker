@@ -5,8 +5,9 @@ import { Pressable, StyleSheet, View } from 'react-native';
 import { AppText } from '@/components/app-text';
 import { IconButton } from '@/components/icon-button';
 import { TabScreen } from '@/components/tab-screen';
-import { Colors, Radius, Spacing } from '@/constants/theme';
+import { Radius, Spacing, type Palette } from '@/constants/theme';
 import { useProgramStatus, useWeekOverview } from '@/hooks/queries/use-program';
+import { useThemedStyles } from '@/hooks/use-themed-styles';
 import { useToday } from '@/hooks/use-today';
 import { WEEKDAY_SHORT, weekdayOf } from '@/lib/dates';
 import type { DayOverview, DayState } from '@/types/models';
@@ -19,6 +20,7 @@ const STATE_LABEL: Record<DayState, string> = {
 };
 
 export default function TodayScreen() {
+  const styles = useThemedStyles(makeStyles);
   const { data: status } = useProgramStatus();
   const [pickedWeek, setPickedWeek] = useState<number | null>(null);
   const currentWeek = status?.currentWeek ?? 1;
@@ -67,6 +69,7 @@ export default function TodayScreen() {
 }
 
 function RestDayNote({ days }: { days: DayOverview[] }) {
+  const styles = useThemedStyles(makeStyles);
   const todayWeekday = weekdayOf(useToday());
   if (days.some((d) => d.day.weekday === todayWeekday)) return null;
   const next = days.find((d) => d.day.weekday > todayWeekday) ?? days[0];
@@ -83,6 +86,7 @@ function RestDayNote({ days }: { days: DayOverview[] }) {
 }
 
 function DayCard({ item, week }: { item: DayOverview; week: number }) {
+  const styles = useThemedStyles(makeStyles);
   const { day, completed, total, state, isToday } = item;
   const done = state === 'done';
   return (
@@ -128,36 +132,37 @@ function DayCard({ item, week }: { item: DayOverview; week: number }) {
   );
 }
 
-const styles = StyleSheet.create({
-  header: { flexDirection: 'row', alignItems: 'center', justifyContent: 'space-between' },
-  headerTitle: { alignItems: 'center', gap: Spacing.one },
-  restNote: {
-    padding: Spacing.three,
-    borderRadius: Radius.medium,
-    backgroundColor: Colors.surface,
-    gap: Spacing.one,
-  },
-  card: {
-    padding: Spacing.three,
-    borderRadius: Radius.large,
-    backgroundColor: Colors.surface,
-    borderWidth: 2,
-    borderColor: Colors.surface,
-    gap: Spacing.two,
-    minHeight: 120,
-  },
-  cardToday: { borderColor: Colors.accent },
-  cardDone: { backgroundColor: '#1A2210' },
-  pressed: { opacity: 0.7 },
-  cardTop: { flexDirection: 'row', alignItems: 'flex-start', justifyContent: 'space-between' },
-  cardTitle: { gap: Spacing.half, flexShrink: 1 },
-  count: { alignItems: 'flex-end' },
-  progressTrack: {
-    height: 6,
-    borderRadius: 3,
-    overflow: 'hidden',
-    flexDirection: 'row',
-    backgroundColor: Colors.surfaceRaised,
-  },
-  progressFill: { backgroundColor: Colors.accent },
-});
+const makeStyles = ({ colors }: Palette) =>
+  StyleSheet.create({
+    header: { flexDirection: 'row', alignItems: 'center', justifyContent: 'space-between' },
+    headerTitle: { alignItems: 'center', gap: Spacing.one },
+    restNote: {
+      padding: Spacing.three,
+      borderRadius: Radius.medium,
+      backgroundColor: colors.surface,
+      gap: Spacing.one,
+    },
+    card: {
+      padding: Spacing.three,
+      borderRadius: Radius.large,
+      backgroundColor: colors.surface,
+      borderWidth: 2,
+      borderColor: colors.surface,
+      gap: Spacing.two,
+      minHeight: 120,
+    },
+    cardToday: { borderColor: colors.accent },
+    cardDone: { backgroundColor: colors.surfaceRaised, borderColor: colors.surfaceRaised },
+    pressed: { opacity: 0.7 },
+    cardTop: { flexDirection: 'row', alignItems: 'flex-start', justifyContent: 'space-between' },
+    cardTitle: { gap: Spacing.half, flexShrink: 1 },
+    count: { alignItems: 'flex-end' },
+    progressTrack: {
+      height: 6,
+      borderRadius: 3,
+      overflow: 'hidden',
+      flexDirection: 'row',
+      backgroundColor: colors.surfaceRaised,
+    },
+    progressFill: { backgroundColor: colors.accent },
+  });

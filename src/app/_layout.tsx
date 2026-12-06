@@ -1,25 +1,37 @@
 import { Stack, ThemeProvider } from 'expo-router';
+import * as SplashScreen from 'expo-splash-screen';
 import { StatusBar } from 'expo-status-bar';
 
-import { Colors, NavigationTheme } from '@/constants/theme';
+import { PaletteProvider, usePalette } from '@/providers/palette-provider';
 import { QueryProvider } from '@/providers/query-provider';
+
+SplashScreen.preventAutoHideAsync();
 
 export default function RootLayout() {
   return (
     <QueryProvider>
-      <ThemeProvider value={NavigationTheme}>
-        <StatusBar style="light" />
-        <Stack
-          screenOptions={{
-            headerStyle: { backgroundColor: Colors.background },
-            headerTintColor: Colors.text,
-            headerShadowVisible: false,
-            contentStyle: { backgroundColor: Colors.background },
-          }}>
-          <Stack.Screen name="(tabs)" options={{ headerShown: false }} />
-          <Stack.Screen name="session/[week]/[day]" />
-        </Stack>
-      </ThemeProvider>
+      <PaletteProvider>
+        <ThemedStack />
+      </PaletteProvider>
     </QueryProvider>
+  );
+}
+
+function ThemedStack() {
+  const { colors, navigation, statusBar } = usePalette();
+  return (
+    <ThemeProvider value={navigation}>
+      <StatusBar style={statusBar} />
+      <Stack
+        screenOptions={{
+          headerStyle: { backgroundColor: colors.background },
+          headerTintColor: colors.text,
+          headerShadowVisible: false,
+          contentStyle: { backgroundColor: colors.background },
+        }}>
+        <Stack.Screen name="(tabs)" options={{ headerShown: false }} />
+        <Stack.Screen name="session/[week]/[day]" />
+      </Stack>
+    </ThemeProvider>
   );
 }

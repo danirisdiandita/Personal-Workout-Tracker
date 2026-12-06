@@ -4,14 +4,16 @@ import { StyleSheet, View } from 'react-native';
 import { AppText } from '@/components/app-text';
 import { ContributionGraph } from '@/components/progress/contribution-graph';
 import { TabScreen } from '@/components/tab-screen';
-import { Colors, Radius, Spacing } from '@/constants/theme';
+import { Radius, Spacing, type Palette } from '@/constants/theme';
 import { useProgressSummary } from '@/hooks/queries/use-progress';
+import { useThemedStyles } from '@/hooks/use-themed-styles';
 import { useToday } from '@/hooks/use-today';
 import { buildContributionGrid } from '@/lib/contribution-grid';
 
 const MIN_WEEKS = 8;
 
 export default function ProgressScreen() {
+  const styles = useThemedStyles(makeStyles);
   const today = useToday();
   const { data: summary } = useProgressSummary();
   const columns = useMemo(
@@ -74,6 +76,7 @@ function StatTile({
   suffix?: string;
   footnote: string;
 }) {
+  const styles = useThemedStyles(makeStyles);
   return (
     <View style={styles.tile}>
       <AppText variant="caption" tone="muted">
@@ -95,15 +98,16 @@ function StatTile({
   );
 }
 
-const styles = StyleSheet.create({
-  panel: { padding: Spacing.three, borderRadius: Radius.large, backgroundColor: Colors.surface },
-  tiles: { flexDirection: 'row', flexWrap: 'wrap', gap: Spacing.three },
-  tile: {
-    flexGrow: 1,
-    flexBasis: '40%',
-    padding: Spacing.three,
-    borderRadius: Radius.large,
-    backgroundColor: Colors.surface,
-    gap: Spacing.one,
-  },
-});
+const makeStyles = ({ colors }: Palette) =>
+  StyleSheet.create({
+    panel: { padding: Spacing.three, borderRadius: Radius.large, backgroundColor: colors.surface },
+    tiles: { flexDirection: 'row', flexWrap: 'wrap', gap: Spacing.three },
+    tile: {
+      flexGrow: 1,
+      flexBasis: '40%',
+      padding: Spacing.three,
+      borderRadius: Radius.large,
+      backgroundColor: colors.surface,
+      gap: Spacing.one,
+    },
+  });

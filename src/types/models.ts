@@ -78,7 +78,6 @@ export interface SessionExercise {
 export interface SessionDetail {
   week: number;
   day: ProgramDay;
-  date: IsoDate | null;
   exercises: SessionExercise[];
 }
 

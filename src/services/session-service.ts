@@ -42,12 +42,8 @@ interface PreviousRow {
 export async function getSessionDetail(week: number, dayId: number): Promise<SessionDetail | null> {
   const db = await getDb();
   const params = { $week: week, $dayId: dayId };
-  const [dayRow, session, planRows, logRows, setRows, previousRows] = await Promise.all([
+  const [dayRow, planRows, logRows, setRows, previousRows] = await Promise.all([
     db.getFirstAsync<Parameters<typeof toProgramDay>[0]>('SELECT * FROM program_days WHERE id = ?', dayId),
-    db.getFirstAsync<{ date: string }>(
-      'SELECT date FROM sessions WHERE program_week = $week AND day_id = $dayId',
-      params
-    ),
     db.getAllAsync<PlanExerciseRow>(
       `SELECT ${PLAN_EXERCISE_COLUMNS}
        FROM plan_exercises pe JOIN exercises e ON e.id = pe.exercise_id
@@ -102,7 +98,6 @@ export async function getSessionDetail(week: number, dayId: number): Promise<Ses
   return {
     week,
     day: toProgramDay(dayRow),
-    date: session?.date ?? null,
     exercises: planRows.map((planRow) => {
       const plan = toPlanExercise(planRow);
       const log = logRows.find((l) => l.plan_exercise_id === plan.id);

@@ -2,7 +2,6 @@ import { SymbolView, type AndroidSymbol, type SFSymbol } from 'expo-symbols';
 
 import { Colors } from '@/constants/theme';
 
-/** Material symbol on Android, SF Symbol on iOS. */
 export function Icon({
   android,
   ios,

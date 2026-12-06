@@ -92,7 +92,6 @@ function useOptimisticLogMutation<T extends LogSetInput | UpdateExerciseLogInput
   });
 }
 
-/** Logs (or unchecks) one set; optimistic because it is the hot path mid-workout. */
 export function useLogSet() {
   return useOptimisticLogMutation<LogSetInput>((input, today) => logSet(input, today), applyLogSet);
 }

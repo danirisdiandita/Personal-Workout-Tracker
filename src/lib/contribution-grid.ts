@@ -8,12 +8,10 @@ export interface GridCell {
   level: Level;
   isRest: boolean;
   isToday: boolean;
-  isFuture: boolean;
 }
 
 export interface GridColumn {
   monday: IsoDate;
-  /** Month number (1-12) to label above this column, or null. */
   month: number | null;
   /** Monday-first, always 7 cells. */
   cells: GridCell[];
@@ -59,7 +57,6 @@ export function buildContributionGrid({
         level: progress ? levelFor(progress.completed, progress.planned) : 0,
         isRest: rest.has(weekdayOf(date)),
         isToday: date === today,
-        isFuture: date > today,
       };
     });
     return { monday, month: null, cells };

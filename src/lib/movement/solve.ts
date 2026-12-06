@@ -239,3 +239,9 @@ export function frameMovement(movement: Movement, padding = 5): Frame {
   const scale = Math.min(1.25, (100 - 2 * padding) / Math.max(maxX - minX, maxY - minY));
   return { scale, dx: 50 - ((minX + maxX) / 2) * scale, dy: 50 - ((minY + maxY) / 2) * scale };
 }
+
+/** The loop phase at which keyframe `index` is shown. */
+export function keyframePhase(movement: Movement, index: number): number {
+  const n = movement.keyframes.length;
+  return movement.loop === 'pingpong' ? index / (2 * (n - 1)) : index / n;
+}

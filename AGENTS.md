@@ -27,6 +27,10 @@ Run lint and typecheck before declaring any task done.
 
 All product, UX, and data-model decisions follow `DESIGNS.md` (progressive overload, ≤2-tap set logging, offline-first). Read it before building any screen.
 
+## Data layer
+
+All data access follows `.agents/react-native-rules.md` — read it before touching data. In short: `expo-sqlite` local DB (no auth, no backend) → service files in `src/services/` (all SQL) → custom TanStack Query hooks in `src/hooks/queries/` → UI. Screens never call `useQuery`/`useMutation` or services directly.
+
 ## Navigation & Routing
 
 - Use **Expo Router** for all navigation. Routes live in `src/app/` — every file there is a screen, `_layout.tsx` files define navigators. Keep non-route code (components, hooks, utils) outside `src/app/`.

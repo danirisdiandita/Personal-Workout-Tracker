@@ -1,16 +1,5 @@
-import { useEffect, useMemo } from 'react';
+import { useMemo } from 'react';
 import { StyleSheet, View } from 'react-native';
-import Animated, {
-  cancelAnimation,
-  Easing,
-  useAnimatedStyle,
-  useDerivedValue,
-  useReducedMotion,
-  useSharedValue,
-  withRepeat,
-  withTiming,
-  type SharedValue,
-} from 'react-native-reanimated';
 
 import type { PaletteColors } from '@/constants/theme';
 import { MOVEMENTS } from '@/lib/movement/movements';
@@ -18,7 +7,7 @@ import { frameMovement, keyframePhase, samplePose, solvePose, type Frame } from 
 import type { Layer, Movement, Segment } from '@/lib/movement/types';
 import { usePalette } from '@/providers/palette-provider';
 
-const LAYER_COLOR: Record<Layer, keyof PaletteColors> = {
+export const LAYER_COLOR: Record<Layer, keyof PaletteColors> = {
   near: 'text',
   body: 'text',
   far: 'textMuted',
@@ -36,103 +25,77 @@ function frameOf(movement: Movement): Frame {
   return frame;
 }
 
-/** Looping stick-figure demo of a plan exercise; renders nothing for names without a movement. */
+/** Maps figure space (0-100) onto a `size`-point box. */
+export type Placement = { unit: number; offsetX: number; offsetY: number };
+
+export function placementOf(movement: Movement, size: number): Placement {
+  const frame = frameOf(movement);
+  return {
+    unit: (frame.scale * size) / 100,
+    offsetX: (frame.dx * size) / 100,
+    offsetY: (frame.dy * size) / 100,
+  };
+}
+
+export function stillSegments(movement: Movement): Segment[] {
+  return solvePose(samplePose(movement, keyframePhase(movement, movement.still)), movement.view, movement.props);
+}
+
+export function barSize(segment: Segment, unit: number) {
+  const thickness = segment.thickness * unit;
+  const width = Math.hypot(segment.to.x - segment.from.x, segment.to.y - segment.from.y) * unit + thickness;
+  return { width, thickness };
+}
+
+export function barTransform(segment: Segment, width: number, thickness: number, placement: Placement) {
+  'worklet';
+  const { unit, offsetX, offsetY } = placement;
+  const cx = ((segment.from.x + segment.to.x) / 2) * unit + offsetX;
+  const cy = ((segment.from.y + segment.to.y) / 2) * unit + offsetY;
+  return [
+    { translateX: cx - width / 2 },
+    { translateY: cy - thickness / 2 },
+    { rotate: `${Math.atan2(segment.to.y - segment.from.y, segment.to.x - segment.from.x)}rad` },
+  ];
+}
+
+/** Still stick figure of a plan exercise; renders nothing for names without a movement. */
 export function MovementFigure({ name, size }: { name: string; size: number }) {
   const movement = MOVEMENTS[name];
   if (!movement) return null;
-  return <Figure movement={movement} size={size} />;
+  return <StaticFigure movement={movement} size={size} />;
 }
 
-function Figure({ movement, size }: { movement: Movement; size: number }) {
+function StaticFigure({ movement, size }: { movement: Movement; size: number }) {
   const { colors } = usePalette();
-  const reduceMotion = useReducedMotion();
-  const stillPhase = keyframePhase(movement, movement.still);
-  const phase = useSharedValue(stillPhase);
-  const frame = frameOf(movement);
-  const unit = (frame.scale * size) / 100;
-
-  useEffect(() => {
-    if (reduceMotion) {
-      phase.value = stillPhase;
-      return;
-    }
-    phase.value = 0;
-    phase.value = withRepeat(withTiming(1, { duration: movement.cycleMs, easing: Easing.linear }), -1, false);
-    return () => cancelAnimation(phase);
-  }, [movement, phase, reduceMotion, stillPhase]);
-
-  const segments = useDerivedValue(() =>
-    solvePose(samplePose(movement, phase.value), movement.view, movement.props)
-  );
-  // Bone lengths are fixed (IK keeps them), so each bar's size is static and only its transform animates.
-  const initial = useMemo(
-    () => solvePose(samplePose(movement, stillPhase), movement.view, movement.props),
-    [movement, stillPhase]
-  );
+  const segments = useMemo(() => stillSegments(movement), [movement]);
+  const placement = placementOf(movement, size);
 
   return (
-    <View style={[styles.box, { width: size, height: size }]} pointerEvents="none">
-      {initial.map((segment, index) => (
-        <Bar
-          key={index}
-          index={index}
-          segments={segments}
-          segment={segment}
-          unit={unit}
-          offsetX={(frame.dx * size) / 100}
-          offsetY={(frame.dy * size) / 100}
-          color={colors[LAYER_COLOR[segment.layer]]}
-        />
-      ))}
+    <View style={[figureStyles.box, { width: size, height: size }]} pointerEvents="none">
+      {segments.map((segment, index) => {
+        const { width, thickness } = barSize(segment, placement.unit);
+        return (
+          <View
+            key={index}
+            style={[
+              figureStyles.bar,
+              {
+                width,
+                height: thickness,
+                borderRadius: thickness / 2,
+                backgroundColor: colors[LAYER_COLOR[segment.layer]],
+                transform: barTransform(segment, width, thickness, placement),
+              },
+            ]}
+          />
+        );
+      })}
     </View>
   );
 }
 
-function Bar({
-  index,
-  segments,
-  segment,
-  unit,
-  offsetX,
-  offsetY,
-  color,
-}: {
-  index: number;
-  segments: SharedValue<Segment[]>;
-  segment: Segment;
-  unit: number;
-  offsetX: number;
-  offsetY: number;
-  color: string;
-}) {
-  const thickness = segment.thickness * unit;
-  const width = Math.hypot(segment.to.x - segment.from.x, segment.to.y - segment.from.y) * unit + thickness;
-
-  const animated = useAnimatedStyle(() => {
-    const s = segments.value[index];
-    const cx = ((s.from.x + s.to.x) / 2) * unit + offsetX;
-    const cy = ((s.from.y + s.to.y) / 2) * unit + offsetY;
-    return {
-      transform: [
-        { translateX: cx - width / 2 },
-        { translateY: cy - thickness / 2 },
-        { rotate: `${Math.atan2(s.to.y - s.from.y, s.to.x - s.from.x)}rad` },
-      ],
-    };
-  });
-
-  return (
-    <Animated.View
-      style={[
-        styles.bar,
-        { width, height: thickness, borderRadius: thickness / 2, backgroundColor: color },
-        animated,
-      ]}
-    />
-  );
-}
-
-const styles = StyleSheet.create({
+export const figureStyles = StyleSheet.create({
   box: { overflow: 'hidden' },
   bar: { position: 'absolute', left: 0, top: 0 },
 });

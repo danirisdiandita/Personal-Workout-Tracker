@@ -3,6 +3,7 @@ import { Modal, Pressable, StyleSheet, View } from 'react-native';
 
 import { AppText } from '@/components/app-text';
 import { IconButton } from '@/components/icon-button';
+import { AnimatedMovementFigure } from '@/components/movement/animated-movement-figure';
 import { MovementFigure } from '@/components/movement/movement-figure';
 import { Radius, Spacing, type Palette } from '@/constants/theme';
 import { useThemedStyles } from '@/hooks/use-themed-styles';
@@ -12,8 +13,8 @@ import type { PlanExercise } from '@/types/models';
 const THUMB = 88;
 const LARGE = 280;
 
-/** Thumbnail of the exercise's movement that opens a larger demo with the technique tip. */
-export function MovementDemo({ exercise }: { exercise: PlanExercise }) {
+/** Still thumbnail of the exercise's movement that opens a larger looping demo with the technique tip. */
+export function MovementDemo({ exercise, size = THUMB }: { exercise: PlanExercise; size?: number }) {
   const styles = useThemedStyles(makeStyles);
   const [open, setOpen] = useState(false);
   if (!MOVEMENTS[exercise.name]) return null;
@@ -26,7 +27,7 @@ export function MovementDemo({ exercise }: { exercise: PlanExercise }) {
         accessibilityLabel={`Show how to do ${exercise.name}`}
         onPress={() => setOpen(true)}
         style={({ pressed }) => [styles.thumb, pressed && styles.pressed]}>
-        <MovementFigure name={exercise.name} size={THUMB} />
+        <MovementFigure name={exercise.name} size={size} />
       </Pressable>
       <Modal visible={open} transparent animationType="fade" onRequestClose={close}>
         <Pressable accessibilityLabel="Close" style={styles.scrim} onPress={close}>
@@ -38,7 +39,7 @@ export function MovementDemo({ exercise }: { exercise: PlanExercise }) {
               <IconButton android="close" ios="xmark" label="Close" onPress={close} />
             </View>
             <View style={styles.stage}>
-              <MovementFigure name={exercise.name} size={LARGE} />
+              <AnimatedMovementFigure name={exercise.name} size={LARGE} />
             </View>
             <AppText variant="body" tone="secondary">
               {exercise.targetSets} × {exercise.repText}
@@ -54,8 +55,6 @@ export function MovementDemo({ exercise }: { exercise: PlanExercise }) {
 const makeStyles = ({ colors }: Palette) =>
   StyleSheet.create({
     thumb: {
-      width: THUMB,
-      height: THUMB,
       borderRadius: Radius.medium,
       overflow: 'hidden',
       backgroundColor: colors.surfaceRaised,

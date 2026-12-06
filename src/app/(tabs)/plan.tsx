@@ -1,7 +1,7 @@
 import { StyleSheet, View } from 'react-native';
 
 import { AppText } from '@/components/app-text';
-import { MovementFigure } from '@/components/movement/movement-figure';
+import { MovementDemo } from '@/components/movement/movement-demo';
 import { TabScreen } from '@/components/tab-screen';
 import { Radius, Spacing, type Palette } from '@/constants/theme';
 import { useProgramPlan } from '@/hooks/queries/use-program';
@@ -55,9 +55,7 @@ export default function PlanScreen() {
           {exercises.map((exercise) => (
             <View key={exercise.id} style={styles.exercise}>
               <View style={styles.exerciseHeader}>
-                <View style={styles.figure}>
-                  <MovementFigure name={exercise.name} size={FIGURE} />
-                </View>
+                <MovementDemo exercise={exercise} size={FIGURE} />
                 <AppText variant="body" style={styles.exerciseName}>
                   {exercise.name}
                 </AppText>
@@ -116,7 +114,6 @@ const makeStyles = ({ colors }: Palette) =>
       borderTopColor: colors.border,
     },
     exerciseHeader: { flexDirection: 'row', alignItems: 'center', gap: Spacing.two },
-    figure: { borderRadius: Radius.small, overflow: 'hidden', backgroundColor: colors.surfaceRaised },
     exerciseName: { flex: 1 },
     technique: { fontStyle: 'italic' },
     howTo: { gap: Spacing.half },

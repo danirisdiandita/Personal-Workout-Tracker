@@ -38,3 +38,15 @@ export function mondayOf(date: IsoDate): IsoDate {
 export function monthOf(date: IsoDate): number {
   return Number(date.slice(5, 7));
 }
+
+export const WEEKDAY_SHORT: Record<Weekday, string> = {
+  1: 'Mon',
+  2: 'Tue',
+  3: 'Wed',
+  4: 'Thu',
+  5: 'Fri',
+  6: 'Sat',
+  7: 'Sun',
+};
+
+export const MONTH_SHORT = ['Jan', 'Feb', 'Mar', 'Apr', 'May', 'Jun', 'Jul', 'Aug', 'Sep', 'Oct', 'Nov', 'Dec'];

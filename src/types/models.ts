@@ -95,6 +95,7 @@ export interface DayOverview {
 export interface ProgramStatus {
   programStart: IsoDate | null;
   currentWeek: number;
+  totalWeeks: number;
 }
 
 export interface DailyProgress {

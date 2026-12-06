@@ -107,7 +107,11 @@ export async function getProgramStatus(today: IsoDate): Promise<ProgramStatus> {
      FROM (SELECT (SELECT value FROM app_settings WHERE key = 'program_start') AS start)`,
     { $today: today }
   );
-  return { programStart: row?.program_start ?? null, currentWeek: row?.current_week ?? 1 };
+  return {
+    programStart: row?.program_start ?? null,
+    currentWeek: row?.current_week ?? 1,
+    totalWeeks: PROGRAM_WEEKS,
+  };
 }
 
 function dayState(completed: number, total: number, hasSession: boolean, isToday: boolean): DayState {

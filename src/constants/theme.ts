@@ -1,55 +1,41 @@
-/**
- * Below are the colors that are used in the app. The colors are defined in the light and dark mode.
- * There are many other ways to style your app. For example, [Nativewind](https://www.nativewind.dev/), [Tamagui](https://tamagui.dev/), [unistyles](https://unistyl.es/), etc.
- */
+import { DarkTheme, type Theme } from 'expo-router';
+import type { TextStyle } from 'react-native';
 
-import '@/global.css';
+import type { Level } from '@/lib/contribution-grid';
 
-import { Platform } from 'react-native';
-
+/** Dark-first brand palette (DESIGNS.md): one accent for actions and done sets, gold for PRs. */
 export const Colors = {
-  light: {
-    text: '#000000',
-    background: '#ffffff',
-    backgroundElement: '#F0F0F3',
-    backgroundSelected: '#E0E1E6',
-    textSecondary: '#60646C',
-  },
-  dark: {
-    text: '#ffffff',
-    background: '#000000',
-    backgroundElement: '#212225',
-    backgroundSelected: '#2E3135',
-    textSecondary: '#B0B4BA',
-  },
+  background: '#0F1115',
+  surface: '#171A21',
+  surfaceRaised: '#20242D',
+  border: '#2A2F3A',
+  text: '#F2F4F7',
+  textSecondary: '#A1A9B8',
+  textMuted: '#646C7B',
+  accent: '#C6FF3D',
+  onAccent: '#0F1115',
+  gold: '#FFC53D',
 } as const;
 
-export type ThemeColor = keyof typeof Colors.light & keyof typeof Colors.dark;
+export const LevelColors: Record<Level, string> = {
+  0: '#1C1F26',
+  1: '#2E4A12',
+  2: '#5A8C17',
+  3: '#8FCB24',
+  4: '#C6FF3D',
+};
 
-export const Fonts = Platform.select({
-  ios: {
-    /** iOS `UIFontDescriptorSystemDesignDefault` */
-    sans: 'system-ui',
-    /** iOS `UIFontDescriptorSystemDesignSerif` */
-    serif: 'ui-serif',
-    /** iOS `UIFontDescriptorSystemDesignRounded` */
-    rounded: 'ui-rounded',
-    /** iOS `UIFontDescriptorSystemDesignMonospaced` */
-    mono: 'ui-monospace',
+export const NavigationTheme: Theme = {
+  ...DarkTheme,
+  colors: {
+    ...DarkTheme.colors,
+    primary: Colors.accent,
+    background: Colors.background,
+    card: Colors.background,
+    text: Colors.text,
+    border: Colors.border,
   },
-  default: {
-    sans: 'normal',
-    serif: 'serif',
-    rounded: 'normal',
-    mono: 'monospace',
-  },
-  web: {
-    sans: 'var(--font-display)',
-    serif: 'var(--font-serif)',
-    rounded: 'var(--font-rounded)',
-    mono: 'var(--font-mono)',
-  },
-});
+};
 
 export const Spacing = {
   half: 2,
@@ -61,5 +47,9 @@ export const Spacing = {
   six: 64,
 } as const;
 
-export const BottomTabInset = Platform.select({ ios: 50, android: 80 }) ?? 0;
-export const MaxContentWidth = 800;
+export const Radius = { small: 8, medium: 14, large: 20 } as const;
+
+/** DESIGNS.md: never smaller than 48pt, larger for the set ✓ and steppers. */
+export const TouchTarget = { min: 48, large: 56 } as const;
+
+export const tabularNumbers: TextStyle = { fontVariant: ['tabular-nums'] };

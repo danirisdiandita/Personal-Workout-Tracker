@@ -3,6 +3,7 @@ import { Pressable, StyleSheet, TextInput, Vibration, View } from 'react-native'
 
 import { AppText } from '@/components/app-text';
 import { Icon } from '@/components/icon';
+import { MovementDemo } from '@/components/movement/movement-demo';
 import { Stepper } from '@/components/session/stepper';
 import { Radius, Spacing, TouchTarget, type Palette } from '@/constants/theme';
 import { useLogSet, useUpdateExerciseLog } from '@/hooks/queries/use-session';
@@ -79,6 +80,7 @@ export function ExerciseCard({
   return (
     <View style={[styles.card, completed && styles.cardCompleted]}>
       <View style={styles.titleRow}>
+        <MovementDemo exercise={plan} />
         <View style={styles.titleText}>
           <AppText variant="heading">{plan.name}</AppText>
           <AppText variant="small" tone="secondary">

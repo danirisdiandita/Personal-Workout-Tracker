@@ -2,7 +2,7 @@ import { openDatabaseAsync, type SQLiteDatabase } from 'expo-sqlite';
 
 import { migrate } from './migrations';
 
-const DATABASE_NAME = 'gym-tracker.db';
+const DATABASE_NAME = 'workoutz.db';
 
 let dbPromise: Promise<SQLiteDatabase> | null = null;
 

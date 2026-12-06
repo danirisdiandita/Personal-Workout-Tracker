@@ -1,5 +1,7 @@
 import type { SQLiteDatabase } from 'expo-sqlite';
 
+import { PLAN_EXERCISES, PROGRAM_DAYS } from './plan-seed';
+
 /**
  * Append-only list of migrations. Index + 1 is the schema version stored in
  * `PRAGMA user_version`. Never edit a migration that has shipped; add a new one.
@@ -9,68 +11,103 @@ const migrations: ((db: SQLiteDatabase) => Promise<void>)[] = [
     await db.execAsync(`
       CREATE TABLE exercises (
         id INTEGER PRIMARY KEY AUTOINCREMENT,
-        name TEXT NOT NULL,
-        equipment TEXT NOT NULL,
-        primary_muscle TEXT NOT NULL,
-        is_custom INTEGER NOT NULL DEFAULT 0,
-        default_rest_seconds INTEGER NOT NULL DEFAULT 90,
-        created_at INTEGER NOT NULL,
-        deleted_at INTEGER
+        name TEXT NOT NULL UNIQUE
       );
 
-      CREATE TABLE workouts (
-        id INTEGER PRIMARY KEY AUTOINCREMENT,
-        name TEXT,
-        started_at INTEGER NOT NULL,
-        finished_at INTEGER,
-        notes TEXT,
-        deleted_at INTEGER
+      CREATE TABLE program_days (
+        id INTEGER PRIMARY KEY,
+        label TEXT NOT NULL,
+        focus TEXT NOT NULL,
+        weekday INTEGER NOT NULL UNIQUE CHECK (weekday BETWEEN 1 AND 7),
+        position INTEGER NOT NULL UNIQUE
       );
 
-      CREATE TABLE workout_sets (
+      CREATE TABLE plan_exercises (
         id INTEGER PRIMARY KEY AUTOINCREMENT,
-        workout_id INTEGER NOT NULL REFERENCES workouts(id) ON DELETE CASCADE,
+        day_id INTEGER NOT NULL REFERENCES program_days(id),
         exercise_id INTEGER NOT NULL REFERENCES exercises(id),
         position INTEGER NOT NULL,
-        set_type TEXT NOT NULL DEFAULT 'working'
-          CHECK (set_type IN ('warmup', 'working', 'drop', 'failure')),
-        weight_kg REAL NOT NULL DEFAULT 0,
-        reps INTEGER NOT NULL DEFAULT 0,
-        rpe REAL,
-        completed_at INTEGER,
-        deleted_at INTEGER
+        target_sets INTEGER NOT NULL,
+        rep_text TEXT NOT NULL,
+        rep_min INTEGER NOT NULL,
+        rep_max INTEGER NOT NULL,
+        rep_unit TEXT NOT NULL CHECK (rep_unit IN ('reps', 'seconds')),
+        per_side INTEGER NOT NULL CHECK (per_side IN (0, 1)),
+        rest_seconds INTEGER NOT NULL,
+        equipment TEXT NOT NULL,
+        muscles TEXT NOT NULL,
+        technique TEXT NOT NULL,
+        UNIQUE (day_id, position)
       );
 
-      CREATE INDEX idx_workout_sets_workout ON workout_sets(workout_id);
-      CREATE INDEX idx_workout_sets_exercise ON workout_sets(exercise_id);
+      CREATE TABLE app_settings (
+        key TEXT PRIMARY KEY,
+        value TEXT NOT NULL
+      );
+
+      CREATE TABLE sessions (
+        id INTEGER PRIMARY KEY AUTOINCREMENT,
+        program_week INTEGER NOT NULL CHECK (program_week >= 1),
+        day_id INTEGER NOT NULL REFERENCES program_days(id),
+        date TEXT NOT NULL,
+        started_at INTEGER NOT NULL,
+        UNIQUE (program_week, day_id)
+      );
+
+      CREATE TABLE exercise_logs (
+        id INTEGER PRIMARY KEY AUTOINCREMENT,
+        session_id INTEGER NOT NULL REFERENCES sessions(id) ON DELETE CASCADE,
+        plan_exercise_id INTEGER NOT NULL REFERENCES plan_exercises(id),
+        weight_kg REAL,
+        rir INTEGER,
+        notes TEXT,
+        completed_at INTEGER,
+        UNIQUE (session_id, plan_exercise_id)
+      );
+
+      CREATE TABLE set_logs (
+        id INTEGER PRIMARY KEY AUTOINCREMENT,
+        exercise_log_id INTEGER NOT NULL REFERENCES exercise_logs(id) ON DELETE CASCADE,
+        set_index INTEGER NOT NULL CHECK (set_index >= 0),
+        value INTEGER NOT NULL,
+        done_at INTEGER,
+        UNIQUE (exercise_log_id, set_index)
+      );
+
+      CREATE INDEX idx_sessions_date ON sessions(date);
+      CREATE INDEX idx_exercise_logs_plan_exercise ON exercise_logs(plan_exercise_id);
+      CREATE INDEX idx_plan_exercises_exercise ON plan_exercises(exercise_id);
     `);
 
-    const now = Date.now();
-    const seed: [string, string, string, number][] = [
-      ['Barbell Back Squat', 'barbell', 'quads', 180],
-      ['Barbell Bench Press', 'barbell', 'chest', 180],
-      ['Barbell Deadlift', 'barbell', 'hamstrings', 180],
-      ['Overhead Press', 'barbell', 'shoulders', 150],
-      ['Barbell Row', 'barbell', 'back', 150],
-      ['Pull-up', 'bodyweight', 'back', 120],
-      ['Dumbbell Incline Press', 'dumbbell', 'chest', 120],
-      ['Romanian Deadlift', 'barbell', 'hamstrings', 150],
-      ['Lat Pulldown', 'cable', 'back', 90],
-      ['Leg Press', 'machine', 'quads', 120],
-      ['Dumbbell Lateral Raise', 'dumbbell', 'shoulders', 60],
-      ['Cable Triceps Pushdown', 'cable', 'triceps', 60],
-      ['Dumbbell Biceps Curl', 'dumbbell', 'biceps', 60],
-      ['Standing Calf Raise', 'machine', 'calves', 60],
-    ];
-    for (const [name, equipment, muscle, rest] of seed) {
+    for (const day of PROGRAM_DAYS) {
       await db.runAsync(
-        `INSERT INTO exercises (name, equipment, primary_muscle, default_rest_seconds, created_at)
-         VALUES (?, ?, ?, ?, ?)`,
-        name,
-        equipment,
-        muscle,
-        rest,
-        now
+        'INSERT INTO program_days (id, label, focus, weekday, position) VALUES (?, ?, ?, ?, ?)',
+        day.position,
+        day.label,
+        day.focus,
+        day.weekday,
+        day.position
+      );
+    }
+    for (const e of PLAN_EXERCISES) {
+      await db.runAsync('INSERT OR IGNORE INTO exercises (name) VALUES (?)', e.name);
+      await db.runAsync(
+        `INSERT INTO plan_exercises (day_id, exercise_id, position, target_sets, rep_text, rep_min,
+           rep_max, rep_unit, per_side, rest_seconds, equipment, muscles, technique)
+         VALUES (?, (SELECT id FROM exercises WHERE name = ?), ?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?)`,
+        e.dayPosition,
+        e.name,
+        e.position,
+        e.targetSets,
+        e.repText,
+        e.repMin,
+        e.repMax,
+        e.repUnit,
+        e.perSide ? 1 : 0,
+        e.restSeconds,
+        e.equipment,
+        e.muscles,
+        e.technique
       );
     }
   },

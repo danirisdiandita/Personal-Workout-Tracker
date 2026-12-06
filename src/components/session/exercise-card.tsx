@@ -170,28 +170,30 @@ export function ExerciseCard({
         );
       })}
 
-      <View style={styles.rirRow}>
+      <View style={styles.rir}>
         <AppText variant="caption" tone="muted">
-          How many more?
+          How many more reps could you do?
         </AppText>
-        {RIR_OPTIONS.map((option) => {
-          const selected = log.rir === option.value;
-          return (
-            <Pressable
-              key={option.value}
-              accessibilityRole="radio"
-              accessibilityState={{ selected }}
-              accessibilityLabel={`Could do ${option.label} more reps`}
-              onPress={() =>
-                updateLog.mutate({ ...target, changes: { rir: selected ? null : option.value } })
-              }
-              style={[styles.chip, selected && styles.chipSelected]}>
-              <AppText variant="body" tone={selected ? 'onAccent' : 'secondary'}>
-                {option.label}
-              </AppText>
-            </Pressable>
-          );
-        })}
+        <View style={styles.rirRow}>
+          {RIR_OPTIONS.map((option) => {
+            const selected = log.rir === option.value;
+            return (
+              <Pressable
+                key={option.value}
+                accessibilityRole="radio"
+                accessibilityState={{ selected }}
+                accessibilityLabel={`Could do ${option.label} more reps`}
+                onPress={() =>
+                  updateLog.mutate({ ...target, changes: { rir: selected ? null : option.value } })
+                }
+                style={[styles.chip, selected && styles.chipSelected]}>
+                <AppText variant="body" tone={selected ? 'onAccent' : 'secondary'}>
+                  {option.label}
+                </AppText>
+              </Pressable>
+            );
+          })}
+        </View>
       </View>
 
       {notesOpen ? (
@@ -260,8 +262,10 @@ const makeStyles = ({ colors }: Palette) =>
     },
     checkDone: { backgroundColor: colors.accent },
     pressed: { opacity: 0.7 },
-    rirRow: { flexDirection: 'row', alignItems: 'center', gap: Spacing.two, flexWrap: 'wrap' },
+    rir: { gap: Spacing.two },
+    rirRow: { flexDirection: 'row', gap: Spacing.two },
     chip: {
+      flex: 1,
       minWidth: TouchTarget.min,
       height: TouchTarget.min,
       paddingHorizontal: Spacing.two,

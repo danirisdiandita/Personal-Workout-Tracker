@@ -6,6 +6,9 @@ export type IsoDate = string;
 
 export type RepUnit = 'reps' | 'seconds';
 
+/** Warm-ups are logged like any exercise but never count toward completion or progress. */
+export type PlanExerciseKind = 'warmup' | 'working';
+
 export interface ProgramDay {
   id: number;
   label: string;
@@ -30,6 +33,7 @@ export interface PlanExercise {
   equipment: string;
   muscles: string;
   technique: string;
+  kind: PlanExerciseKind;
   tracksWeight: boolean;
 }
 

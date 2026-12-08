@@ -3,6 +3,7 @@ import { StyleSheet, View } from 'react-native';
 import { AppText } from '@/components/app-text';
 import { MovementDemo } from '@/components/movement/movement-demo';
 import { TabScreen } from '@/components/tab-screen';
+import { WarmupTag } from '@/components/warmup-tag';
 import { Radius, Spacing, type Palette } from '@/constants/theme';
 import { useProgramPlan } from '@/hooks/queries/use-program';
 import { useThemedStyles } from '@/hooks/use-themed-styles';
@@ -56,9 +57,10 @@ export default function PlanScreen() {
             <View key={exercise.id} style={styles.exercise}>
               <View style={styles.exerciseHeader}>
                 <MovementDemo exercise={exercise} size={FIGURE} />
-                <AppText variant="body" style={styles.exerciseName}>
-                  {exercise.name}
-                </AppText>
+                <View style={styles.exerciseName}>
+                  {exercise.kind === 'warmup' && <WarmupTag />}
+                  <AppText variant="body">{exercise.name}</AppText>
+                </View>
               </View>
               <AppText variant="small" tone="secondary">
                 {exercise.targetSets} × {exercise.repText} · rest {exercise.restSeconds}s ·{' '}
@@ -114,7 +116,7 @@ const makeStyles = ({ colors }: Palette) =>
       borderTopColor: colors.border,
     },
     exerciseHeader: { flexDirection: 'row', alignItems: 'center', gap: Spacing.two },
-    exerciseName: { flex: 1 },
+    exerciseName: { flex: 1, gap: Spacing.half },
     technique: { fontStyle: 'italic' },
     howTo: { gap: Spacing.half },
   });

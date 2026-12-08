@@ -15,24 +15,31 @@ export async function getProgressSummary(today: IsoDate): Promise<ProgressSummar
     listProgramDays(),
     db.getAllAsync<DailyProgress>(
       `SELECT s.date AS date,
-         SUM((SELECT COUNT(*) FROM exercise_logs el
-              WHERE el.session_id = s.id AND el.completed_at IS NOT NULL)) AS completed,
-         SUM((SELECT COUNT(*) FROM plan_exercises pe WHERE pe.day_id = s.day_id)) AS planned
+         SUM((SELECT COUNT(*) FROM exercise_logs el JOIN plan_exercises pe ON pe.id = el.plan_exercise_id
+              WHERE el.session_id = s.id AND el.completed_at IS NOT NULL AND pe.kind = 'working')) AS completed,
+         SUM((SELECT COUNT(*) FROM plan_exercises pe WHERE pe.day_id = s.day_id AND pe.kind = 'working')) AS planned
        FROM sessions s
        GROUP BY s.date
        ORDER BY s.date`
     ),
     db.getAllAsync<{ program_week: number; day_id: number }>(
       `SELECT DISTINCT s.program_week, s.day_id
-       FROM sessions s JOIN exercise_logs el ON el.session_id = s.id
-       WHERE el.completed_at IS NOT NULL`
+       FROM sessions s
+       JOIN exercise_logs el ON el.session_id = s.id
+       JOIN plan_exercises pe ON pe.id = el.plan_exercise_id
+       WHERE el.completed_at IS NOT NULL AND pe.kind = 'working'`
     ),
     db.getFirstAsync<{ completed_entries: number; planned_per_week: number; total_sets: number }>(
       `SELECT
-         (SELECT COUNT(*) FROM exercise_logs el JOIN sessions s ON s.id = el.session_id
-          WHERE el.completed_at IS NOT NULL AND s.program_week <= $weeks) AS completed_entries,
-         (SELECT COUNT(*) FROM plan_exercises) AS planned_per_week,
-         (SELECT COUNT(*) FROM set_logs WHERE done_at IS NOT NULL) AS total_sets`,
+         (SELECT COUNT(*) FROM exercise_logs el
+          JOIN sessions s ON s.id = el.session_id
+          JOIN plan_exercises pe ON pe.id = el.plan_exercise_id
+          WHERE el.completed_at IS NOT NULL AND s.program_week <= $weeks AND pe.kind = 'working') AS completed_entries,
+         (SELECT COUNT(*) FROM plan_exercises WHERE kind = 'working') AS planned_per_week,
+         (SELECT COUNT(*) FROM set_logs sl
+          JOIN exercise_logs el ON el.id = sl.exercise_log_id
+          JOIN plan_exercises pe ON pe.id = el.plan_exercise_id
+          WHERE sl.done_at IS NOT NULL AND pe.kind = 'working') AS total_sets`,
       { $weeks: PROGRAM_WEEKS }
     ),
   ]);

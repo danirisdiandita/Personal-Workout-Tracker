@@ -1,7 +1,9 @@
 import { StyleSheet, View } from 'react-native';
 
 import { AppText } from '@/components/app-text';
+import { MovementDemo } from '@/components/movement/movement-demo';
 import { TabScreen } from '@/components/tab-screen';
+import { WarmupTag } from '@/components/warmup-tag';
 import { Radius, Spacing, type Palette } from '@/constants/theme';
 import { useProgramPlan } from '@/hooks/queries/use-program';
 import { useThemedStyles } from '@/hooks/use-themed-styles';
@@ -9,6 +11,7 @@ import { WEEKDAY_SHORT } from '@/lib/dates';
 import type { Weekday } from '@/types/models';
 
 const WEEKDAYS: Weekday[] = [1, 2, 3, 4, 5, 6, 7];
+const FIGURE = 56;
 
 export default function PlanScreen() {
   const styles = useThemedStyles(makeStyles);
@@ -52,7 +55,13 @@ export default function PlanScreen() {
           <AppText variant="heading">{day.focus}</AppText>
           {exercises.map((exercise) => (
             <View key={exercise.id} style={styles.exercise}>
-              <AppText variant="body">{exercise.name}</AppText>
+              <View style={styles.exerciseHeader}>
+                <MovementDemo exercise={exercise} size={FIGURE} />
+                <View style={styles.exerciseName}>
+                  {exercise.kind === 'warmup' && <WarmupTag />}
+                  <AppText variant="body">{exercise.name}</AppText>
+                </View>
+              </View>
               <AppText variant="small" tone="secondary">
                 {exercise.targetSets} × {exercise.repText} · rest {exercise.restSeconds}s ·{' '}
                 {exercise.equipment}
@@ -106,6 +115,8 @@ const makeStyles = ({ colors }: Palette) =>
       borderTopWidth: StyleSheet.hairlineWidth,
       borderTopColor: colors.border,
     },
+    exerciseHeader: { flexDirection: 'row', alignItems: 'center', gap: Spacing.two },
+    exerciseName: { flex: 1, gap: Spacing.half },
     technique: { fontStyle: 'italic' },
     howTo: { gap: Spacing.half },
   });

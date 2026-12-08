@@ -116,6 +116,7 @@ export async function getSessionDetail(week: number, dayId: number): Promise<Ses
         sets,
         previous: prev,
         topOfRangeLastTime:
+          plan.kind === 'working' &&
           prev !== null &&
           prev.values.length >= plan.targetSets &&
           prev.values.every((v) => v >= plan.repMax),

@@ -1,6 +1,7 @@
 import type { SQLiteDatabase } from 'expo-sqlite';
 
 import { PLAN_EXERCISES, PROGRAM_DAYS } from './plan-seed';
+import { WARMUP_EXERCISES } from './warmups';
 
 /**
  * Append-only list of migrations. Index + 1 is the schema version stored in
@@ -98,6 +99,36 @@ const migrations: ((db: SQLiteDatabase) => Promise<void>)[] = [
         e.dayPosition,
         e.name,
         e.position,
+        e.targetSets,
+        e.repText,
+        e.repMin,
+        e.repMax,
+        e.repUnit,
+        e.perSide ? 1 : 0,
+        e.restSeconds,
+        e.equipment,
+        e.muscles,
+        e.technique
+      );
+    }
+  },
+
+  async (db) => {
+    await db.execAsync(`
+      ALTER TABLE plan_exercises ADD COLUMN kind TEXT NOT NULL DEFAULT 'working'
+        CHECK (kind IN ('warmup', 'working'));
+      UPDATE plan_exercises SET position = -position;
+    `);
+    await db.runAsync('UPDATE plan_exercises SET position = -position + ?', WARMUP_EXERCISES.length);
+    for (const [index, e] of WARMUP_EXERCISES.entries()) {
+      await db.runAsync('INSERT OR IGNORE INTO exercises (name) VALUES (?)', e.name);
+      await db.runAsync(
+        `INSERT INTO plan_exercises (day_id, exercise_id, position, target_sets, rep_text, rep_min,
+           rep_max, rep_unit, per_side, rest_seconds, equipment, muscles, technique, kind)
+         SELECT d.id, (SELECT id FROM exercises WHERE name = ?), ?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?, 'warmup'
+         FROM program_days d`,
+        e.name,
+        index + 1,
         e.targetSets,
         e.repText,
         e.repMin,

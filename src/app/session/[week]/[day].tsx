@@ -15,7 +15,8 @@ export default function SessionScreen() {
   const { data: detail, isPending } = useSessionDetail(week, dayId);
   const [timer, setTimer] = useState<RestTimerState | null>(null);
 
-  const done = detail?.exercises.filter((e) => e.log.completedAt !== null).length ?? 0;
+  const working = detail?.exercises.filter((e) => e.plan.kind === 'working') ?? [];
+  const done = working.filter((e) => e.log.completedAt !== null).length;
   const title = detail ? `${detail.day.focus} · Week ${week}` : '';
 
   return (
@@ -26,7 +27,7 @@ export default function SessionScreen() {
         contentContainerStyle={[styles.content, timer && styles.contentWithTimer]}>
         {detail && (
           <AppText variant="small" tone="secondary">
-            {done} of {detail.exercises.length} exercises complete
+            {done} of {working.length} exercises complete
           </AppText>
         )}
         {!isPending && !detail && <AppText tone="secondary">This day is not in the plan.</AppText>}

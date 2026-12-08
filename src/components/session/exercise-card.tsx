@@ -5,6 +5,7 @@ import { AppText } from '@/components/app-text';
 import { Icon } from '@/components/icon';
 import { MovementDemo } from '@/components/movement/movement-demo';
 import { Stepper } from '@/components/session/stepper';
+import { WarmupTag } from '@/components/warmup-tag';
 import { Radius, Spacing, TouchTarget, type Palette } from '@/constants/theme';
 import { useLogSet, useUpdateExerciseLog } from '@/hooks/queries/use-session';
 import { useThemedStyles } from '@/hooks/use-themed-styles';
@@ -43,6 +44,7 @@ export function ExerciseCard({
   const [notesOpen, setNotesOpen] = useState(log.notes !== null);
   const unit = REP_UNIT[plan.repUnit];
   const completed = log.completedAt !== null;
+  const warmup = plan.kind === 'warmup';
   const weight = log.weightKg ?? previous?.weightKg ?? null;
   const target = { ...session, planExerciseId: plan.id };
 
@@ -78,10 +80,11 @@ export function ExerciseCard({
   };
 
   return (
-    <View style={[styles.card, completed && styles.cardCompleted]}>
+    <View style={[styles.card, warmup && styles.cardWarmup, completed && styles.cardCompleted]}>
       <View style={styles.titleRow}>
         <MovementDemo exercise={plan} />
         <View style={styles.titleText}>
+          {warmup && <WarmupTag />}
           <AppText variant="heading">{plan.name}</AppText>
           <AppText variant="small" tone="secondary">
             {plan.targetSets} × {plan.repText} · rest {plan.restSeconds}s
@@ -104,7 +107,7 @@ export function ExerciseCard({
         </Pressable>
       </View>
 
-      {topOfRangeLastTime && !completed && (
+      {topOfRangeLastTime && !warmup && !completed && (
         <View style={styles.hint}>
           <AppText variant="small" tone="gold">
             Top of range last time — go heavier
@@ -170,31 +173,33 @@ export function ExerciseCard({
         );
       })}
 
-      <View style={styles.rir}>
-        <AppText variant="caption" tone="muted">
-          How many more reps could you do?
-        </AppText>
-        <View style={styles.rirRow}>
-          {RIR_OPTIONS.map((option) => {
-            const selected = log.rir === option.value;
-            return (
-              <Pressable
-                key={option.value}
-                accessibilityRole="radio"
-                accessibilityState={{ selected }}
-                accessibilityLabel={`Could do ${option.label} more reps`}
-                onPress={() =>
-                  updateLog.mutate({ ...target, changes: { rir: selected ? null : option.value } })
-                }
-                style={[styles.chip, selected && styles.chipSelected]}>
-                <AppText variant="body" tone={selected ? 'onAccent' : 'secondary'}>
-                  {option.label}
-                </AppText>
-              </Pressable>
-            );
-          })}
+      {!warmup && (
+        <View style={styles.rir}>
+          <AppText variant="caption" tone="muted">
+            How many more reps could you do?
+          </AppText>
+          <View style={styles.rirRow}>
+            {RIR_OPTIONS.map((option) => {
+              const selected = log.rir === option.value;
+              return (
+                <Pressable
+                  key={option.value}
+                  accessibilityRole="radio"
+                  accessibilityState={{ selected }}
+                  accessibilityLabel={`Could do ${option.label} more reps`}
+                  onPress={() =>
+                    updateLog.mutate({ ...target, changes: { rir: selected ? null : option.value } })
+                  }
+                  style={[styles.chip, selected && styles.chipSelected]}>
+                  <AppText variant="body" tone={selected ? 'onAccent' : 'secondary'}>
+                    {option.label}
+                  </AppText>
+                </Pressable>
+              );
+            })}
+          </View>
         </View>
-      </View>
+      )}
 
       {notesOpen ? (
         <TextInput
@@ -227,6 +232,7 @@ const makeStyles = ({ colors }: Palette) =>
       backgroundColor: colors.surface,
       gap: Spacing.two,
     },
+    cardWarmup: { backgroundColor: colors.background, borderWidth: 1, borderColor: colors.border },
     cardCompleted: { borderWidth: 2, borderColor: colors.accent },
     titleRow: { flexDirection: 'row', gap: Spacing.two },
     titleText: { flex: 1, gap: Spacing.half },

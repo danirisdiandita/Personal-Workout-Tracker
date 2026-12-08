@@ -155,6 +155,44 @@ function splitStance(frontX: number, backX: number, hip: Point, torso = 4): Pose
 }
 
 export const MOVEMENTS: Record<string, Movement> = {
+  'Brisk marching': (() => {
+    const hip = { x: 50, y: STAND_HIP_Y };
+    const down = leg(0, 0, FLAT_FOOT);
+    const lifted = leg(78, -4, 70);
+    const forward = arm(40, 95);
+    const back = arm(-30, -15);
+    const frame = (nearUp: boolean | null) =>
+      pose({
+        hip,
+        legs: { near: nearUp ? lifted : down, far: nearUp === false ? lifted : down },
+        arms: nearUp === null ? { near: arm(0, 0), far: arm(0, 0) } : { near: nearUp ? back : forward, far: nearUp ? forward : back },
+      });
+    return { view: 'side', loop: 'cycle', cycleMs: 1600, props: [FLOOR], still: 1, keyframes: [frame(null), frame(true), frame(null), frame(false)] };
+  })(),
+
+  'Arm circles': (() => {
+    const steps = 8;
+    const keyframes = Array.from({ length: steps }, (_, i) => {
+      const a = (i / steps) * 2 * Math.PI;
+      const upper = 90 + 14 * Math.sin(a);
+      const hand = arm(upper, upper + 12 + 12 * Math.cos(a));
+      return pose({ hip: FRONT_STAND_HIP, legs: frontLegs, arms: { near: hand, far: hand } });
+    });
+    return { view: 'front', loop: 'cycle', cycleMs: 2400, props: [FLOOR], still: 0, keyframes };
+  })(),
+
+  'Bodyweight squat': {
+    view: 'side',
+    loop: 'pingpong',
+    cycleMs: 2800,
+    props: [FLOOR],
+    still: 1,
+    keyframes: [
+      pose({ hip: { x: 49, y: STAND_HIP_Y + 0.5 }, torso: 2, legs: standingLegs(), arms: { near: arm(80, 85), far: arm(80, 85) } }),
+      pose({ hip: { x: 36, y: 70 }, torso: 32, head: -12, legs: standingLegs(), arms: { near: arm(88, 90), far: arm(88, 90) } }),
+    ],
+  },
+
   'Push-ups on board': pushUp(62, -1),
   'Push-ups on board (variation)': pushUp(56, -1),
 

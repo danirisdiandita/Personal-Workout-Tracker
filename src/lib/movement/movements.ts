@@ -123,10 +123,10 @@ function curl(grip: 'end' | 'across'): Movement {
   };
 }
 
-function gluteBridge(single: boolean): Movement {
+function gluteBridge(single: boolean, footX = 78): Movement {
   const shoulder = { x: 36, y: LYING_Y };
   const frame = (torso: number, raisedLeg: LegPose): Pose => {
-    const planted = plant(78, ANKLE_Y, FLAT_FOOT, -1);
+    const planted = plant(footX, ANKLE_Y, FLAT_FOOT, -1);
     return pose({
       hip: hipUnder(shoulder, torso),
       torso,
@@ -151,6 +151,30 @@ function splitStance(frontX: number, backX: number, hip: Point, torso = 4): Pose
     torso,
     legs: { near: plant(frontX, ANKLE_Y, FLAT_FOOT), far: plant(backX, GROUND - Math.cos(30 * RAD) * SKELETON.foot, 30) },
     arms: { near: arm(0, 0), far: arm(0, 0) },
+  });
+}
+
+/** On hands and knees: knees under the hips, hands under the shoulders. The arms are longer than the thighs, so the back tilts up toward the head. */
+function quadruped() {
+  const hip = { x: 30, y: GROUND - SKELETON.thigh };
+  const shoulderY = GROUND - SKELETON.upperArm - SKELETON.forearm + 0.8;
+  const rise = Math.asin((hip.y - shoulderY) / SKELETON.torso) / RAD;
+  const torso = 90 - rise;
+  const shoulder = { x: hip.x + Math.sin(torso * RAD) * SKELETON.torso, y: hip.y - Math.cos(torso * RAD) * SKELETON.torso };
+  const kneel = leg(0, -90, -100);
+  const support = armTo(0, GROUND - shoulder.y, -1);
+  return { hip, torso, head: -rise, kneel, support };
+}
+
+const gobletSquatBottom = (hipY: number) =>
+  pose({ hip: { x: 36, y: hipY }, torso: 32, head: -12, legs: standingLegs(), arms: { near: armAtChest(32, 6, 8), far: armAtChest(32, 6, 8) } });
+
+/** Front view, hands at the chest. Foot x values are screen positions; the near one is mirrored here because front-view reach targets mirror about the hip. */
+function sideShift(hip: Point, nearFootX: number, farFootX: number, nearFoot: number, farFoot: number): Pose {
+  return pose({
+    hip,
+    legs: { near: plant(2 * hip.x - nearFootX, ANKLE_Y, nearFoot, -1), far: plant(farFootX, ANKLE_Y, farFoot, -1) },
+    arms: { near: arm(15, 225), far: arm(15, 225) },
   });
 }
 
@@ -248,7 +272,7 @@ export const MOVEMENTS: Record<string, Movement> = {
     still: 1,
     keyframes: [
       pose({ hip: { x: 49, y: STAND_HIP_Y + 0.5 }, torso: 2, legs: standingLegs(), arms: { near: armAtChest(2, 6, 8), far: armAtChest(2, 6, 8) } }),
-      pose({ hip: { x: 36, y: 70 }, torso: 32, head: -12, legs: standingLegs(), arms: { near: armAtChest(32, 6, 8), far: armAtChest(32, 6, 8) } }),
+      gobletSquatBottom(70),
     ],
   },
 
@@ -385,5 +409,240 @@ export const MOVEMENTS: Record<string, Movement> = {
         legs: { near: plant(ankle.x, ankle.y, 150, 1), far: plant(ankle.x - 1, ankle.y - 1.5, 150, 1) },
       });
     return { view: 'side', loop: 'pingpong', cycleMs: 3600, props: [FLOOR], still: 1, keyframes: [frame(-56), frame(-90 + lift)] };
+  })(),
+
+  'Dumbbell pullover': (() => {
+    const hip = { x: 60, y: LYING_Y };
+    const head = headOnFloor(-90, LYING_Y);
+    const legs = { near: plant(84, ANKLE_Y, FLAT_FOOT, -1), far: plant(82, ANKLE_Y, FLAT_FOOT, -1) };
+    const frame = (upper: number) => pose({ hip, torso: -90, head, legs, arms: { near: arm(upper, upper + 10), far: arm(upper, upper + 10) } });
+    return { view: 'side', loop: 'pingpong', cycleMs: 2800, props: [FLOOR, { kind: 'single', grip: 'along' }], still: 1, keyframes: [frame(176), frame(244)] };
+  })(),
+
+  'Close-grip push-ups on board': pushUp(62, -1),
+  'Wide push-ups on board': pushUp(62, -1),
+
+  'Dumbbell reverse fly': (() => {
+    const frame = (upper: number, lower: number) =>
+      pose({ hip: FRONT_STAND_HIP, spine: 0.32, head: 180, legs: frontLegs, arms: { near: arm(upper, lower), far: arm(upper, lower) } });
+    return { view: 'front', loop: 'pingpong', cycleMs: 2600, props: [FLOOR, { kind: 'hands', grip: 'end' }], still: 1, keyframes: [frame(6, 10), frame(82, 96)] };
+  })(),
+
+  'Dumbbell skull crusher': (() => {
+    const hip = { x: 60, y: LYING_Y };
+    const head = headOnFloor(-90, LYING_Y);
+    const legs = { near: plant(84, ANKLE_Y, FLAT_FOOT, -1), far: plant(82, ANKLE_Y, FLAT_FOOT, -1) };
+    const frame = (lower: number) => pose({ hip, torso: -90, head, legs, arms: { near: arm(192, lower), far: arm(192, lower) } });
+    return { view: 'side', loop: 'pingpong', cycleMs: 2600, props: [FLOOR, { kind: 'hands', grip: 'across' }], still: 1, keyframes: [frame(186), frame(292)] };
+  })(),
+
+  'Pike push-up': (() => {
+    const feet = { near: plant(26, GROUND - Math.cos(50 * RAD) * SKELETON.foot, 50), far: plant(25, GROUND - Math.cos(50 * RAD) * SKELETON.foot, 50) };
+    const hands = { near: reach(67, GROUND, -1), far: reach(66, GROUND, -1) };
+    return {
+      view: 'side',
+      loop: 'pingpong',
+      cycleMs: 2600,
+      props: [FLOOR],
+      still: 0,
+      keyframes: [pose({ hip: { x: 45, y: 47 }, torso: 128, legs: feet, arms: hands }), pose({ hip: { x: 47, y: 50 }, torso: 150, legs: feet, arms: hands })],
+    };
+  })(),
+
+  'Dumbbell shrug': (() => {
+    const frame = (spine: number) => pose({ hip: FRONT_STAND_HIP, spine, legs: frontLegs, arms: { near: arm(5, 5), far: arm(5, 5) } });
+    return { view: 'front', loop: 'pingpong', cycleMs: 2000, props: [FLOOR, { kind: 'hands', grip: 'end' }], still: 1, keyframes: [frame(1), frame(1.2)] };
+  })(),
+
+  'Hollow body hold': (() => {
+    const hip = { x: 60, y: LYING_Y };
+    const frame = (torso: number, limbs: number) =>
+      pose({ hip, torso, legs: { near: leg(limbs, limbs, limbs), far: leg(limbs, limbs, limbs) }, arms: { near: arm(-limbs + 360, -limbs + 360), far: arm(-limbs + 360, -limbs + 360) } });
+    return { view: 'side', loop: 'pingpong', cycleMs: 3200, props: [FLOOR], still: 0, keyframes: [frame(-76, 105), frame(-78, 107)] };
+  })(),
+
+  'Single-leg Romanian deadlift': (() => {
+    const stand = plant(50, ANKLE_Y, FLAT_FOOT);
+    return {
+      view: 'side',
+      loop: 'pingpong',
+      cycleMs: 3200,
+      props: [FLOOR, { kind: 'single', grip: 'across' }],
+      still: 1,
+      keyframes: [
+        pose({ hip: { x: 50, y: STAND_HIP_Y + 0.5 }, legs: { near: leg(-25, -10, -80), far: stand }, arms: { near: arm(0, 0), far: arm(0, 0) } }),
+        pose({ hip: { x: 44, y: STAND_HIP_Y + 3 }, torso: 82, head: -8, legs: { near: leg(-84, -84, -10), far: stand }, arms: { near: arm(0, 0), far: arm(0, 0) } }),
+      ],
+    };
+  })(),
+
+  'Dumbbell lateral lunge': {
+    view: 'front',
+    loop: 'pingpong',
+    cycleMs: 3000,
+    props: [FLOOR, { kind: 'goblet' }],
+    still: 1,
+    keyframes: [sideShift({ x: 50, y: FRONT_STAND_HIP.y }, 45, 55, 70, 70), sideShift({ x: 38, y: 68 }, 28, 77, 70, 70)],
+  },
+
+  'Dumbbell sumo deadlift': (() => {
+    const legs = { near: plant(67, ANKLE_Y, 70, -1), far: plant(67, ANKLE_Y, 70, -1) };
+    const frame = (hipY: number) =>
+      pose({ hip: { x: 50, y: hipY }, legs, arms: { near: reach(50, hipY + 4, 1), far: reach(50, hipY + 4, 1) } });
+    return { view: 'front', loop: 'pingpong', cycleMs: 2800, props: [FLOOR, { kind: 'goblet' }], still: 1, keyframes: [frame(50), frame(64)] };
+  })(),
+
+  'Frog pump': gluteBridge(false, 68),
+
+  'Side-lying leg raise': (() => {
+    const torso = -81;
+    const hip = { x: 58, y: GROUND - Math.sin(-torso * RAD) * SKELETON.hipWidth / 2 };
+    const frame = (lift: number) =>
+      pose({
+        hip,
+        torso,
+        head: -16,
+        legs: { near: plant(hip.x - LEG, GROUND, -96, -1), far: leg(lift, lift, lift + 6) },
+        arms: { near: arm(90, 90), far: arm(84, 90) },
+      });
+    return { view: 'front', loop: 'pingpong', cycleMs: 2600, props: [FLOOR], still: 1, keyframes: [frame(93), frame(122)] };
+  })(),
+
+  'Bird dog': (() => {
+    const q = quadruped();
+    const reachArm = arm(100, 100);
+    const longLeg = leg(-98, -98, -20);
+    const frame = (nearLong: boolean | null) =>
+      pose({
+        hip: q.hip,
+        torso: q.torso,
+        head: q.head,
+        legs: { near: nearLong ? longLeg : q.kneel, far: nearLong === false ? longLeg : q.kneel },
+        arms: { near: nearLong === false ? reachArm : q.support, far: nearLong ? reachArm : q.support },
+      });
+    return { view: 'side', loop: 'cycle', cycleMs: 5200, props: [FLOOR], still: 1, keyframes: [frame(null), frame(true), frame(null), frame(false)] };
+  })(),
+
+  'Reverse crunch': (() => {
+    const shoulder = { x: 36, y: LYING_Y };
+    const frame = (torso: number, thigh: number, shin: number) =>
+      pose({
+        hip: hipUnder(shoulder, torso),
+        torso,
+        head: headOnFloor(torso, shoulder.y),
+        legs: { near: leg(thigh, shin, shin + 90), far: leg(thigh, shin, shin + 90) },
+        arms: { near: arm(90, 90), far: arm(90, 90) },
+      });
+    return { view: 'side', loop: 'pingpong', cycleMs: 2600, props: [FLOOR], still: 1, keyframes: [frame(-90, 180, 90), frame(-112, 212, 135)] };
+  })(),
+
+  'Renegade row': (() => {
+    const toeX = 14;
+    const shoulderY = FLOOR_Y - 3.75 - SKELETON.upperArm - SKELETON.forearm;
+    const ankleY = GROUND - Math.cos(15 * RAD) * SKELETON.foot;
+    const body = plankBody(toeX, Math.asin((ankleY - shoulderY) / (LEG + SKELETON.torso)) / RAD);
+    const frame = (near: ArmPose) => pose({ hip: body.hip, torso: body.torso, legs: body.legs, arms: { near, far: arm(0, 0) } });
+    return { view: 'side', loop: 'pingpong', cycleMs: 2600, props: [FLOOR, { kind: 'hands', grip: 'end' }], still: 1, keyframes: [frame(arm(0, 0)), frame(arm(-86, -4))] };
+  })(),
+
+  // Seen end-on from the feet: the fly arcs sideways, so a side view would hide it and a top view cannot show arms pointing up.
+  'Dumbbell floor fly': (() => {
+    const frame = (upper: number, lower: number) =>
+      pose({ hip: { x: 50, y: GROUND - 4 }, spine: 0.3, legs: { near: plant(64, GROUND - 2, 70, -1), far: plant(64, GROUND - 2, 70, -1) }, arms: { near: arm(upper, lower), far: arm(upper, lower) } });
+    return { view: 'front', loop: 'pingpong', cycleMs: 2800, props: [FLOOR, { kind: 'hands', grip: 'end' }], still: 1, keyframes: [frame(176, 172), frame(88, 96)] };
+  })(),
+
+  'Arnold press': {
+    view: 'front',
+    loop: 'pingpong',
+    cycleMs: 3000,
+    props: [FLOOR, { kind: 'hands', grip: 'across' }],
+    still: 0,
+    keyframes: [
+      pose({ hip: FRONT_STAND_HIP, legs: frontLegs, arms: { near: arm(-6, 172), far: arm(-6, 172) } }),
+      pose({ hip: FRONT_STAND_HIP, legs: frontLegs, arms: { near: arm(90, 180), far: arm(90, 180) } }),
+      pose({ hip: FRONT_STAND_HIP, legs: frontLegs, arms: { near: arm(165, 175), far: arm(165, 175) } }),
+    ],
+  },
+
+  'Dumbbell triceps kickback': (() => {
+    const base = { hip: { x: 36, y: STAND_HIP_Y + 6 }, torso: 62, head: -10, legs: standingLegs(52) };
+    const frame = (lower: number) => pose({ ...base, arms: { near: arm(-84, lower), far: arm(-84, lower) } });
+    return { view: 'side', loop: 'pingpong', cycleMs: 2400, props: [FLOOR, { kind: 'hands', grip: 'across' }], still: 1, keyframes: [frame(0), frame(-84)] };
+  })(),
+
+  'Dumbbell reverse curl': curl('end'),
+
+  'Superman hold': (() => {
+    const hip = { x: 50, y: LYING_Y };
+    const frame = (torso: number, lift: number) =>
+      pose({
+        hip,
+        torso,
+        head: -14,
+        legs: { near: leg(-90 - lift, -90 - lift, -96 - lift), far: leg(-90 - lift, -90 - lift, -96 - lift) },
+        arms: { near: arm(180 - torso + lift, 180 - torso + lift), far: arm(180 - torso + lift, 180 - torso + lift) },
+      });
+    return { view: 'side', loop: 'pingpong', cycleMs: 3200, props: [FLOOR], still: 1, keyframes: [frame(88, 2), frame(80, 9)] };
+  })(),
+
+  'Dumbbell forward lunge': {
+    view: 'side',
+    loop: 'pingpong',
+    cycleMs: 3000,
+    props: [FLOOR, { kind: 'hands', grip: 'across' }],
+    still: 2,
+    keyframes: [
+      pose({ hip: { x: 30, y: STAND_HIP_Y }, legs: { near: plant(31, ANKLE_Y, FLAT_FOOT), far: plant(30, ANKLE_Y, FLAT_FOOT) }, arms: { near: arm(0, 0), far: arm(0, 0) } }),
+      pose({ hip: { x: 38, y: 54 }, torso: 2, legs: { near: plant(52, 78, 70), far: plant(30, GROUND - Math.cos(55 * RAD) * SKELETON.foot, 55) }, arms: { near: arm(0, 0), far: arm(0, 0) } }),
+      splitStance(66, 30, { x: 47, y: 68 }, 4),
+    ],
+  },
+
+  'Staggered-stance Romanian deadlift': (() => {
+    const legs = { near: plant(54, ANKLE_Y, FLAT_FOOT), far: plant(40, GROUND - Math.cos(35 * RAD) * SKELETON.foot, 35) };
+    return {
+      view: 'side',
+      loop: 'pingpong',
+      cycleMs: 3000,
+      props: [FLOOR, { kind: 'hands', grip: 'end' }],
+      still: 1,
+      keyframes: [
+        pose({ hip: { x: 52, y: STAND_HIP_Y + 1 }, legs, arms: { near: arm(0, 0), far: arm(0, 0) } }),
+        pose({ hip: { x: 36, y: 55 }, torso: 75, head: -8, legs, arms: { near: arm(0, 0), far: arm(0, 0) } }),
+      ],
+    };
+  })(),
+
+  'Cossack squat': {
+    view: 'front',
+    loop: 'pingpong',
+    cycleMs: 4400,
+    props: [FLOOR, { kind: 'goblet' }],
+    still: 0,
+    keyframes: [sideShift({ x: 32, y: 76 }, 24, 76, 70, 165), sideShift({ x: 50, y: 55 }, 24, 76, 70, 70), sideShift({ x: 68, y: 76 }, 24, 76, 165, 70)],
+  },
+
+  'Goblet squat hold': { view: 'side', loop: 'pingpong', cycleMs: 3200, props: [FLOOR, { kind: 'goblet' }], still: 0, keyframes: [gobletSquatBottom(70), gobletSquatBottom(71)] },
+
+  'Glute kickback': (() => {
+    const q = quadruped();
+    const frame = (near: LegPose) => pose({ hip: q.hip, torso: q.torso, head: q.head, legs: { near, far: q.kneel }, arms: { near: q.support, far: q.support } });
+    return { view: 'side', loop: 'pingpong', cycleMs: 2400, props: [FLOOR], still: 1, keyframes: [frame(q.kneel), frame(leg(-100, -180, -270))] };
+  })(),
+
+  'Suitcase hold': (() => {
+    const frame = (spread: number) => pose({ hip: FRONT_STAND_HIP, legs: frontLegs, arms: { near: arm(3, 3), far: arm(spread, spread) } });
+    return { view: 'front', loop: 'pingpong', cycleMs: 3200, props: [FLOOR, { kind: 'single', grip: 'end' }], still: 0, keyframes: [frame(6), frame(8)] };
+  })(),
+
+  'Bicycle crunch': (() => {
+    const hip = { x: 60, y: LYING_Y };
+    const tucked = leg(200, 100, 190);
+    const long = leg(100, 100, 190);
+    const hands = arm(165, 300);
+    const frame = (nearIn: boolean) =>
+      pose({ hip, torso: -70, legs: { near: nearIn ? tucked : long, far: nearIn ? long : tucked }, arms: { near: hands, far: hands } });
+    return { view: 'side', loop: 'pingpong', cycleMs: 2400, props: [FLOOR], still: 0, keyframes: [frame(true), frame(false)] };
   })(),
 };

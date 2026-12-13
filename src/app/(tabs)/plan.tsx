@@ -1,9 +1,9 @@
 import { StyleSheet, View } from 'react-native';
 
 import { AppText } from '@/components/app-text';
+import { KindTag } from '@/components/kind-tag';
 import { MovementDemo } from '@/components/movement/movement-demo';
 import { TabScreen } from '@/components/tab-screen';
-import { WarmupTag } from '@/components/warmup-tag';
 import { Radius, Spacing, type Palette } from '@/constants/theme';
 import { useProgramPlan } from '@/hooks/queries/use-program';
 import { useThemedStyles } from '@/hooks/use-themed-styles';
@@ -47,18 +47,23 @@ export default function PlanScreen() {
         })}
       </View>
 
-      {days.map(({ day, exercises }) => (
+      {days.map(({ day, muscles, exercises }) => (
         <View key={day.id} style={styles.panel}>
           <AppText variant="caption" tone="accent">
             {WEEKDAY_SHORT[day.weekday]} · {day.label}
           </AppText>
           <AppText variant="heading">{day.focus}</AppText>
+          {muscles.length > 0 && (
+            <AppText variant="small" tone="secondary">
+              {muscles.join(' · ')}
+            </AppText>
+          )}
           {exercises.map((exercise) => (
             <View key={exercise.id} style={styles.exercise}>
               <View style={styles.exerciseHeader}>
                 <MovementDemo exercise={exercise} size={FIGURE} />
                 <View style={styles.exerciseName}>
-                  {exercise.kind === 'warmup' && <WarmupTag />}
+                  <KindTag kind={exercise.kind} />
                   <AppText variant="body">{exercise.name}</AppText>
                 </View>
               </View>

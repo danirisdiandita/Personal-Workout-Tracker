@@ -1,6 +1,7 @@
 import { getDb } from '@/db/client';
 import { GUIDE, PROGRAM_WEEKS } from '@/db/plan-seed';
 import { weekdayOf } from '@/lib/dates';
+import { dayMuscles } from '@/lib/day-muscles';
 import type {
   DayOverview,
   DayState,
@@ -83,6 +84,11 @@ export async function listProgramDays(): Promise<ProgramDay[]> {
   return rows.map(toProgramDay);
 }
 
+/** Expects exercises in plan order. */
+function mainMuscles(exercises: PlanExercise[]): string[] {
+  return dayMuscles(exercises.filter((e) => e.kind === 'main').map((e) => e.muscles));
+}
+
 export async function getProgramPlan(): Promise<ProgramPlan> {
   const db = await getDb();
   const days = await listProgramDays();
@@ -95,7 +101,10 @@ export async function getProgramPlan(): Promise<ProgramPlan> {
   return {
     guide: GUIDE,
     weeks: PROGRAM_WEEKS,
-    days: days.map((day) => ({ day, exercises: exercises.filter((e) => e.dayId === day.id) })),
+    days: days.map((day) => {
+      const dayExercises = exercises.filter((e) => e.dayId === day.id);
+      return { day, muscles: mainMuscles(dayExercises), exercises: dayExercises };
+    }),
   };
 }
 
@@ -126,13 +135,16 @@ function dayState(completed: number, total: number, hasSession: boolean, isToday
 
 export async function getWeekOverview(week: number, today: IsoDate): Promise<DayOverview[]> {
   const db = await getDb();
-  const [{ currentWeek }, rows] = await Promise.all([
+  const [{ currentWeek }, mainRows, rows] = await Promise.all([
     getProgramStatus(today),
+    db.getAllAsync<{ day_id: number; muscles: string }>(
+      `SELECT day_id, muscles FROM plan_exercises WHERE kind = 'main' ORDER BY day_id, position`
+    ),
     db.getAllAsync<ProgramDayRow & { total: number; completed: number; has_session: number }>(
       `SELECT d.*,
-         (SELECT COUNT(*) FROM plan_exercises pe WHERE pe.day_id = d.id AND pe.kind = 'working') AS total,
+         (SELECT COUNT(*) FROM plan_exercises pe WHERE pe.day_id = d.id AND pe.kind = 'main') AS total,
          (SELECT COUNT(*) FROM exercise_logs el JOIN plan_exercises pe ON pe.id = el.plan_exercise_id
-          WHERE el.session_id = s.id AND el.completed_at IS NOT NULL AND pe.kind = 'working') AS completed,
+          WHERE el.session_id = s.id AND el.completed_at IS NOT NULL AND pe.kind = 'main') AS completed,
          s.id IS NOT NULL AS has_session
        FROM program_days d
        LEFT JOIN sessions s ON s.day_id = d.id AND s.program_week = $week
@@ -145,6 +157,7 @@ export async function getWeekOverview(week: number, today: IsoDate): Promise<Day
     const isToday = week === currentWeek && row.weekday === todayWeekday;
     return {
       day: toProgramDay(row),
+      muscles: dayMuscles(mainRows.filter((m) => m.day_id === row.id).map((m) => m.muscles)),
       completed: row.completed,
       total: row.total,
       state: dayState(row.completed, row.total, row.has_session === 1, isToday),

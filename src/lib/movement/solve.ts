@@ -90,7 +90,8 @@ export function solvePose(pose: Pose, view: FigureView, props: Movement['props']
   const px = Math.cos(t);
   const py = Math.sin(t);
   const hip = pose.hip;
-  const shoulder = { x: hip.x + ux * S.torso, y: hip.y + uy * S.torso };
+  const spine = pose.spine ?? 1;
+  const shoulder = { x: hip.x + ux * S.torso * spine, y: hip.y + uy * S.torso * spine };
   const hw = front ? S.hipWidth / 2 : 0;
   const sw = front ? S.shoulderWidth / 2 : 0;
   const limbLayerFar: Layer = front ? 'near' : 'far';
@@ -139,7 +140,8 @@ export function solvePose(pose: Pose, view: FigureView, props: Movement['props']
   dumbbells(0);
 
   const headDir = (pose.torso + pose.head) * RAD;
-  const headCenter = { x: shoulder.x + Math.sin(headDir) * S.neck, y: shoulder.y - Math.cos(headDir) * S.neck };
+  const neck = S.neck * spine;
+  const headCenter = { x: shoulder.x + Math.sin(headDir) * neck, y: shoulder.y - Math.cos(headDir) * neck };
   if (front) {
     out.push(seg({ x: hip.x - px * hw, y: hip.y - py * hw }, { x: hip.x + px * hw, y: hip.y + py * hw }, THICKNESS.limb, 'body', 'torso'));
     out.push(seg({ x: shoulder.x - px * sw, y: shoulder.y - py * sw }, { x: shoulder.x + px * sw, y: shoulder.y + py * sw }, THICKNESS.limb, 'body', 'torso'));
@@ -191,6 +193,7 @@ export function lerpPose(a: Pose, b: Pose, t: number): Pose {
     hip: lerpPoint(a.hip, b.hip, t),
     torso: lerp(a.torso, b.torso, t),
     head: lerp(a.head, b.head, t),
+    spine: lerp(a.spine ?? 1, b.spine ?? 1, t),
     arms: { near: lerpArm(a.arms.near, b.arms.near, t), far: lerpArm(a.arms.far, b.arms.far, t) },
     legs: { near: lerpLeg(a.legs.near, b.legs.near, t), far: lerpLeg(a.legs.far, b.legs.far, t) },
   };

@@ -3,9 +3,9 @@ import { Pressable, StyleSheet, TextInput, Vibration, View } from 'react-native'
 
 import { AppText } from '@/components/app-text';
 import { Icon } from '@/components/icon';
+import { KindTag } from '@/components/kind-tag';
 import { MovementDemo } from '@/components/movement/movement-demo';
 import { Stepper } from '@/components/session/stepper';
-import { WarmupTag } from '@/components/warmup-tag';
 import { Radius, Spacing, TouchTarget, type Palette } from '@/constants/theme';
 import { useLogSet, useUpdateExerciseLog } from '@/hooks/queries/use-session';
 import { useThemedStyles } from '@/hooks/use-themed-styles';
@@ -84,7 +84,7 @@ export function ExerciseCard({
       <View style={styles.titleRow}>
         <MovementDemo exercise={plan} />
         <View style={styles.titleText}>
-          {warmup && <WarmupTag />}
+          <KindTag kind={plan.kind} />
           <AppText variant="heading">{plan.name}</AppText>
           <AppText variant="small" tone="secondary">
             {plan.targetSets} × {plan.repText} · rest {plan.restSeconds}s

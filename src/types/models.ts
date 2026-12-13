@@ -6,8 +6,11 @@ export type IsoDate = string;
 
 export type RepUnit = 'reps' | 'seconds';
 
-/** Warm-ups are logged like any exercise but never count toward completion or progress. */
-export type PlanExerciseKind = 'warmup' | 'working';
+/**
+ * Only main exercises count toward finishing a day. Warm-ups and extras are logged like any
+ * exercise; extras also count toward total sets.
+ */
+export type PlanExerciseKind = 'warmup' | 'main' | 'extra';
 
 export interface ProgramDay {
   id: number;
@@ -48,7 +51,7 @@ export interface Guide {
 export interface ProgramPlan {
   guide: Guide;
   weeks: number;
-  days: { day: ProgramDay; exercises: PlanExercise[] }[];
+  days: { day: ProgramDay; muscles: string[]; exercises: PlanExercise[] }[];
 }
 
 /** A logged set; `doneAt` is null when the set was unchecked after logging. */
@@ -89,6 +92,8 @@ export type DayState = 'done' | 'in-progress' | 'today' | 'not-started';
 
 export interface DayOverview {
   day: ProgramDay;
+  /** Muscles the day's main exercises train, in plan order. */
+  muscles: string[];
   completed: number;
   total: number;
   state: DayState;

@@ -27,6 +27,8 @@ export interface Pose {
   hip: Point;
   torso: number;
   head: number;
+  /** Projected torso and neck length as a fraction: below 1 for a torso tilted toward the viewer, above 1 for shrugged shoulders. */
+  spine?: number;
   arms: { near: ArmPose; far: ArmPose };
   legs: { near: LegPose; far: LegPose };
 }

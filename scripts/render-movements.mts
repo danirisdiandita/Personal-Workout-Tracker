@@ -21,6 +21,7 @@ const { frameMovement, samplePose, solvePose } = await import('../src/lib/moveme
 const { FLOOR_Y } = await import('../src/lib/movement/skeleton.ts');
 const { PLAN_EXERCISES } = await import('../src/db/plan-seed.ts');
 const { WARMUP_EXERCISES } = await import('../src/db/warmups.ts');
+const { EXTRA_EXERCISES } = await import('../src/db/extras.ts');
 type Movement = import('../src/lib/movement/types.ts').Movement;
 
 const outDir = process.argv[2] ?? '/tmp/claude-1000/s/677051223172/scratchpad/movements';
@@ -30,7 +31,7 @@ const LABEL_W = 230;
 const COLORS = { near: '#1E2227', body: '#1E2227', far: '#9AA0A8', prop: '#33711A', ground: '#C9C3B4' };
 
 const problems: string[] = [];
-const names = [...new Set([...WARMUP_EXERCISES, ...PLAN_EXERCISES].map((e) => e.name))];
+const names = [...new Set([...WARMUP_EXERCISES, ...PLAN_EXERCISES, ...EXTRA_EXERCISES].map((e) => e.name))];
 for (const name of names) if (!MOVEMENTS[name]) problems.push(`missing movement: ${name}`);
 for (const name of Object.keys(MOVEMENTS)) if (!names.includes(name)) problems.push(`movement not in plan: ${name}`);
 
@@ -60,7 +61,8 @@ function cell(movement: Movement, phase: number, x0: number, y0: number) {
 const ROWS_PER_SHEET = 6;
 const report: string[] = [];
 const rows: string[] = [];
-const entries = Object.entries(MOVEMENTS);
+const only = process.env.ONLY?.split('|');
+const entries = Object.entries(MOVEMENTS).filter(([name]) => !only || only.includes(name));
 entries.forEach(([name, movement], row) => {
   const kinds = new Set(limbKinds(movement));
   if (kinds.size > 1) problems.push(`${name}: keyframes mix reach and angle limbs`);

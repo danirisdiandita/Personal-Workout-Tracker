@@ -16,6 +16,7 @@ export interface PaletteColors {
   accent: string;
   onAccent: string;
   gold: string;
+  scrim: string;
 }
 
 export interface Palette {
@@ -60,6 +61,7 @@ export const PALETTES: Record<PaletteId, Palette> = {
       accent: '#C6FF3D',
       onAccent: '#16291F',
       gold: '#FFC53D',
+      scrim: '#0B1711B3',
     },
     levels: {
       0: '#2A473A',
@@ -85,6 +87,7 @@ export const PALETTES: Record<PaletteId, Palette> = {
       accent: '#7DD8FF',
       onAccent: '#14223D',
       gold: '#FFC53D',
+      scrim: '#0A1224B3',
     },
     levels: {
       0: '#273C61',
@@ -110,6 +113,7 @@ export const PALETTES: Record<PaletteId, Palette> = {
       accent: '#33711A',
       onAccent: '#FFFFFF',
       gold: '#8A560C',
+      scrim: '#1E222799',
     },
     levels: {
       0: '#DCD7CA',

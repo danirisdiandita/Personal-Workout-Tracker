@@ -87,12 +87,12 @@ function RestDayNote({ days }: { days: DayOverview[] }) {
 
 function DayCard({ item, week }: { item: DayOverview; week: number }) {
   const styles = useThemedStyles(makeStyles);
-  const { day, completed, total, state, isToday } = item;
+  const { day, muscles, completed, total, state, isToday } = item;
   const done = state === 'done';
   return (
     <Pressable
       accessibilityRole="button"
-      accessibilityLabel={`${day.focus}, ${completed} of ${total} exercises, ${STATE_LABEL[state]}`}
+      accessibilityLabel={`${day.focus}, ${muscles.join(', ')}, ${completed} of ${total} exercises, ${STATE_LABEL[state]}`}
       onPress={() =>
         router.push({
           pathname: '/session/[week]/[day]',
@@ -111,6 +111,11 @@ function DayCard({ item, week }: { item: DayOverview; week: number }) {
             {WEEKDAY_SHORT[day.weekday]} · {day.label}
           </AppText>
           <AppText variant="heading">{day.focus}</AppText>
+          {muscles.length > 0 && (
+            <AppText variant="small" tone="secondary">
+              {muscles.join(' · ')}
+            </AppText>
+          )}
         </View>
         <View style={styles.count}>
           <AppText variant="number" tone={done ? 'accent' : 'primary'}>
